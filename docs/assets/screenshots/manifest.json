@@ -1,14 +1,14 @@
 {
-  "appVersion": "0.5.3",
-  "commit": "da65c2f",
-  "generatedAt": "2026-12-02T16:10:21.088Z",
+  "appVersion": "0.6.3",
+  "commit": "224c26f",
+  "generatedAt": "2026-12-29T18:23:28.329Z",
   "generator": "e2e/screenshots.mjs",
   "notes": [
     "Captured from the web build compiled with VITE_USE_MOCKS=true (demo adapter, no server).",
     "Locale en-US, reduced motion, fixed clock at 2026-11-16T10:24:00Z.",
     "YouTube is blocked: trailer thumbnails are a neutral Ludex poster, the facade and play button are the real UI.",
     "Desktop images are 1920x1080 captures resized to 1600 px wide (PNG, adaptive 82 quality palette).",
-    "Console captures use the Night room and the Stage or Wall composition (#268); the 720p/1080p/4K + overscan set lives in docs/assets/screenshots/console/.",
+    "Console captures show Home and the Library (file names kept from the first Console); the 720p/1080p/4K + overscan set lives in docs/assets/screenshots/console/.",
     "Mobile images are 390x844 viewports at 2x, kept at 780 px wide (JPEG q82)."
   ],
   "shots": [
@@ -20,29 +20,21 @@
       "viewport": "1920x1080",
       "dpr": 1,
       "theme": "dark",
-      "consoleRoom": {
-        "room": "night",
-        "layout": "shelf"
-      },
       "locale": "en-US",
-      "bytes": 213786,
-      "alt": "Console Stage: the selected game on a warm charcoal stage, one rail of five and a half covers, and the Search · Library · Downloads · Settings · Power band"
+      "bytes": 112438,
+      "alt": "Console Home: the game under the focus ring fills the hero, above the Continue playing rail and the button legend"
     },
     {
       "set": "readme",
       "name": "console-wall",
       "path": "docs/assets/screenshots/readme/console-wall.png",
-      "route": "/console",
+      "route": "/console/library",
       "viewport": "1920x1080",
       "dpr": 1,
       "theme": "dark",
-      "consoleRoom": {
-        "room": "night",
-        "layout": "grid"
-      },
       "locale": "en-US",
-      "bytes": 141180,
-      "alt": "Console Wall: the same library as a grid of covers under shelf chips, with the stage header keeping the primary action in reach"
+      "bytes": 91216,
+      "alt": "Console Library: the whole library as a grid of covers under its filter chips, with Search and Collections"
     },
     {
       "set": "readme",
@@ -214,9 +206,9 @@
       "alt": "Phone layout of the library: two-column cover grid with filters"
     }
   ],
-  "totalBytes": 2393927,
+  "totalBytes": 2202360,
   "previous": {
-    "commit": "f4da701",
-    "generatedAt": "2026-11-16T16:53:56.470Z"
+    "commit": "224c26f",
+    "generatedAt": "2026-12-29T18:12:29.267Z"
   }
 }

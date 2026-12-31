@@ -59,10 +59,10 @@ export const SHOTS = {
     height: 900,
     meta: "1600 × 900",
   },
-  /** TV surface — Console 2.0 Stage, after the full-bleed redesign. */
+  /** TV surface: the Console's Home (the file keeps its first name). */
   consoleStage: {
     src: "/images/screenshots/readme/console-stage.png",
-    alt: "Console 2.0 on a 1080p TV: the focused Marvel's Spider-Man 2 card over a full-bleed cover, the recently-played rail and the gamepad legend",
+    alt: "Console mode on a TV: the game under the focus ring fills the hero, above the Continue playing rail and the gamepad legend",
     width: 1600,
     height: 900,
     meta: "1600 × 900",

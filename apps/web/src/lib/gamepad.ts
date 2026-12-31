@@ -29,6 +29,7 @@ import {
   type PadPress,
   type PadSelection,
 } from "@/lib/gamepad-core";
+import { connectedPads, nativePadWithheld, startNativePads } from "@/lib/native-pad";
 
 /**
  * Gamepad navigation for the library and Big Picture (#137).
@@ -244,16 +245,10 @@ export function useGamepad(
       if (next) profileRef.current = next;
     };
 
-    const padsNow = (): PadLike[] => {
-      try {
-        return Array.from(navigator.getGamepads?.() ?? []).filter((pad): pad is Gamepad =>
-          Boolean(pad && pad.connected),
-        );
-      } catch {
-        // Some WebViews throw in insecure contexts; treat it as "no pad".
-        return [];
-      }
-    };
+    // The browser's pads with the desktop app's own reading laid over them:
+    // a web view can miss the d-pad and the triggers, or the whole pad.
+    startNativePads();
+    const padsNow = (): PadLike[] => connectedPads();
 
     const publish = (pad: PadLike | null) => {
       if (disposed) return;
@@ -411,8 +406,23 @@ export function useGamepad(
       }
     };
 
+    // A button that is already down when this loop starts was pressed for
+    // whatever was on screen before (the tree remounts on a language change,
+    // a screen mounts on a press). It must be released before it counts here.
+    let primed = false;
+
     const step = (now: number) => {
       if (disposed) return;
+      // Another window has the system focus (a game, the floating overlay):
+      // the pad is being used there. Whatever is held when the focus comes
+      // back was pressed for that window, so the loop primes again.
+      if (nativePadWithheld()) {
+        if (primed) resetRepeatTracker(repeat);
+        primed = false;
+        return;
+      }
+      const starting = !primed;
+      primed = true;
       const pad = syncPad();
       activePad = pad;
       if (appliedResolveTick !== resolveTickRef.current) {
@@ -446,9 +456,12 @@ export function useGamepad(
       const presses = readPadPresses(profile, pad);
       const pressed = new Set<GamepadAction>(presses.map((press) => press.action));
       const sourceFor = new Map(presses.map((press) => [press.action, press.source]));
-      const backEdge = pressed.has("back") && !repeat.pressed.has("back");
-      if (modal) walkModal(presses);
-      const actions = collectRepeatActions(repeat, pressed, now, modal);
+      const backEdge = !starting && pressed.has("back") && !repeat.pressed.has("back");
+      if (modal && !starting) walkModal(presses);
+      // The tracker replaces its held set below; what was held before this
+      // frame is what tells a repeat from a first press.
+      const held = repeat.pressed;
+      const actions = collectRepeatActions(repeat, pressed, now, modal || starting);
       if (modal && backEdge) {
         // A controller-only player opened the dialog with X; B dismisses it the
         // same way Escape would. Nothing else reaches the screen while open.
@@ -464,7 +477,7 @@ export function useGamepad(
       for (const action of actions) {
         // #220: the direction was already held, so this is the repeat path.
         // The screen lands the focus move instantly instead of re-animating.
-        handlerRef.current(action, sourceFor.get(action) ?? null, repeat.pressed.has(action));
+        handlerRef.current(action, sourceFor.get(action) ?? null, held.has(action));
         vibrate(pad, now, action);
         lastAction = action;
         lastActionAt = now;

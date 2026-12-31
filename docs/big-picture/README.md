@@ -1,5 +1,10 @@
 # Legacy Big Picture specs (v0.4)
 
+> **Historical.** These documents describe the first Console implementation
+> (`bp-*` stylesheet, cabinet shell). The Console was rewritten from scratch;
+> the current architecture is in [../console/README.md](../console/README.md).
+
+
 These documents describe the v0.4 Big Picture shell (system bar, sound, motion, and the six layouts that shipped before #268). They are kept for history and are **superseded** by the Console 2.0 blueprint:
 
 The six-layout registry no longer exists: the Console ships three compositions —

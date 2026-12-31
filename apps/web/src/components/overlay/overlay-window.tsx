@@ -4,7 +4,7 @@ import { setApiBase, tokenStore } from "@/lib/api";
 import { isNative, native } from "@/lib/native";
 import { I18nProvider } from "@/lib/i18n";
 import { OverlayScreen } from "@/components/overlay/overlay-screen";
-import { InputProvider } from "@/components/console/input/input-provider";
+import { InputProvider } from "@/lib/input/input-provider";
 
 /**
  * Entry point of the floating `overlay` window (#144).

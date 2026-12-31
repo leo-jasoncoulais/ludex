@@ -1,77 +1,77 @@
 {
   "en": {
-    "translated": 5020,
-    "total": 5020,
+    "translated": 5496,
+    "total": 5496,
     "percent": 100
   },
   "fr": {
-    "translated": 5020,
-    "total": 5020,
+    "translated": 5496,
+    "total": 5496,
     "percent": 100
   },
   "zh-CN": {
-    "translated": 4775,
-    "total": 5020,
-    "percent": 95.1
+    "translated": 5253,
+    "total": 5496,
+    "percent": 95.6
   },
   "ru": {
-    "translated": 4775,
-    "total": 5020,
-    "percent": 95.1
+    "translated": 5253,
+    "total": 5496,
+    "percent": 95.6
   },
   "es": {
-    "translated": 4775,
-    "total": 5020,
-    "percent": 95.1
+    "translated": 5253,
+    "total": 5496,
+    "percent": 95.6
   },
   "pt-BR": {
-    "translated": 4775,
-    "total": 5020,
-    "percent": 95.1
+    "translated": 5253,
+    "total": 5496,
+    "percent": 95.6
   },
   "de": {
-    "translated": 4775,
-    "total": 5020,
-    "percent": 95.1
+    "translated": 5253,
+    "total": 5496,
+    "percent": 95.6
   },
   "ja": {
-    "translated": 4775,
-    "total": 5020,
-    "percent": 95.1
+    "translated": 5253,
+    "total": 5496,
+    "percent": 95.6
   },
   "ko": {
-    "translated": 4774,
-    "total": 5020,
-    "percent": 95.1
+    "translated": 5252,
+    "total": 5496,
+    "percent": 95.6
   },
   "pl": {
-    "translated": 4775,
-    "total": 5020,
-    "percent": 95.1
+    "translated": 5253,
+    "total": 5496,
+    "percent": 95.6
   },
   "tr": {
-    "translated": 4775,
-    "total": 5020,
-    "percent": 95.1
+    "translated": 5253,
+    "total": 5496,
+    "percent": 95.6
   },
   "it": {
-    "translated": 4125,
-    "total": 5020,
-    "percent": 82.2
+    "translated": 4050,
+    "total": 5496,
+    "percent": 73.7
   },
   "nl": {
     "translated": 0,
-    "total": 5020,
+    "total": 5496,
     "percent": 0
   },
   "uk": {
     "translated": 0,
-    "total": 5020,
+    "total": 5496,
     "percent": 0
   },
   "ar": {
-    "translated": 264,
-    "total": 5020,
-    "percent": 5.3
+    "translated": 265,
+    "total": 5496,
+    "percent": 4.8
   }
 }

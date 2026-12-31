@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { profileOptions } from "@/components/console/controller";
+import { profileOptions } from "@/lib/console/controller";
 import { presetProfile } from "@/lib/controller-profiles";
 import {
   createControllerDevicesStore,

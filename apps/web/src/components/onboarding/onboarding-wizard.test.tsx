@@ -30,7 +30,7 @@ vi.mock("@/state/auth", () => ({
   useIsAdmin: () => true,
 }));
 
-vi.mock("@/components/console/input/input-provider", () => ({
+vi.mock("@/lib/input/input-provider", () => ({
   useInputScope: (scope: { onAction?: (action: string) => void }) => {
     input.scope = scope;
   },

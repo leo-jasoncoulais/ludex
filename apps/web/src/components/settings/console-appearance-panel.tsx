@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/controls";
 import {
   useConsoleRoom,
   setConsoleRoom,
-} from "@/components/console/use-console-room";
+} from "@/lib/console/use-console-room";
 import {
   CONSOLE_ACCENT_SOURCES,
   CONSOLE_CORNERS,
@@ -29,7 +29,7 @@ import {
   consoleRoomLabel,
   consoleSoundLabel,
   consoleWallLabel,
-} from "@/components/console/labels";
+} from "@/lib/console/labels";
 import { MOTION_MODES } from "@/lib/motion-preference";
 import { useSettings } from "@/state/settings";
 

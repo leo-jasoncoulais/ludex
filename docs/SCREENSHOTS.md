@@ -35,18 +35,19 @@ The same screen in both built-in themes; the README picks one with `prefers-colo
 
 ### Console mode
 
-Console mode is the ten-foot shell that Sunshine publishes as a single `Ludex` app. It is
-the Cabinet: warm charcoal, matte panels, one lit game, signal yellow as the only chromatic
-event. Three compositions share the room, the navigation and the sound language: **Stage**,
-**Wall** and **List**.
+Console mode is the ten-foot interface for a TV and a controller, and what Sunshine
+publishes as a single `Ludex` app: Home, Library, Downloads, Notifications and Settings on
+the shoulder buttons, one focus ring, and a legend that always says what each button does.
 
-![Console Stage: the selected game on a warm charcoal stage, one rail of covers and the system band](assets/screenshots/readme/console-stage.png)
+![Console Home: the game under the ring fills the hero, with the Continue playing rail and the button legend](assets/screenshots/console/home-1080.png)
 
-![Console Wall: the library as a grid of covers under shelf chips](assets/screenshots/readme/console-wall.png)
+![Console Library: the cover grid with its filter chips, Search and Collections](assets/screenshots/console/library-1080.png)
 
-The 720p, 1080p and 4K captures, plus a 5 % overscan crop of each, live in
-`docs/assets/screenshots/console/`; `manifest.json` there records the safe-area
-measurements.
+![Console game page: an installed game with Play, its sections and the button legend](assets/screenshots/console/game-1080.png)
+
+Every Console screen is captured at 720p, 1080p and 4K, with a 5 % overscan crop of each, in
+`docs/assets/screenshots/console/`; `manifest.json` there has one entry per image. CI
+compares the 720p and 1080p frames against these baselines.
 
 ### Admin
 

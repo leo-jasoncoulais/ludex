@@ -3,33 +3,27 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 /* --------------------------------------------------------------------------
-   Console type scale (#237, #268).
+   Ten-foot type tokens shared with the desktop (#237, #268).
 
-   The 10-foot floor is 24u: nothing smaller carries words, a size or a count.
-   28u for anything a player must read to act, 34u for a surface title, 56u for
-   the stage hero. These assertions pin the scale, keep every console surface on
-   it, and stop a new arbitrary `text-[11px]` from creeping back in.
+   The `--bp-text-*` steps are what desktop surfaces shown on a TV (the pairing
+   page, the sound panel, the performance overlay) are set in: 24u floor, 28u
+   body, 34u title, 56u hero. The Console's own scale lives in `console.css`
+   and is pinned by `console-style.test.ts`. These assertions pin the shared
+   steps and stop an arbitrary `text-[11px]` from creeping back in anywhere.
    -------------------------------------------------------------------------- */
 
 const srcRoot = new URL("..", import.meta.url).pathname;
 const css = fs.readFileSync(path.join(srcRoot, "styles", "index.css"), "utf8");
 
-const CONSOLE_FILES = [
-  // M7: the Big Picture modules moved under components/console.
-  ...fs
-    .readdirSync(path.join(srcRoot, "components", "console"))
-    .filter((file) => file.endsWith(".tsx"))
-    .map((file) => path.join(srcRoot, "components", "console", file)),
-  // #267: the screen moved into components/console/{shell,routes,input,surfaces}.
-  ...fs
-    .readdirSync(path.join(srcRoot, "components", "console", "shell"))
-    .filter((file) => file.endsWith(".tsx"))
-    .map((file) => path.join(srcRoot, "components", "console", "shell", file)),
-  ...fs
-    .readdirSync(path.join(srcRoot, "components", "console", "surfaces"))
-    .filter((file) => file.endsWith(".tsx"))
-    .map((file) => path.join(srcRoot, "components", "console", "surfaces", file)),
-];
+/** Every Console component; the walk follows the folder wherever it grows. */
+function consoleFiles(dir: string): string[] {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return consoleFiles(full);
+    return entry.name.endsWith(".tsx") && !entry.name.endsWith(".test.tsx") ? [full] : [];
+  });
+}
+const CONSOLE_FILES = consoleFiles(path.join(srcRoot, "components", "console"));
 
 /** `--bp-text-*: calc(var(--bp-u) * N)` → N, in 1080p pixels. */
 function step(name: string): number {
@@ -76,11 +70,6 @@ describe("console type scale", () => {
     expect(unit).not.toBeNull();
     // 0.0521vw * 3840 ≈ 2.0 px against 1.0003 px at 1920.
     expect((0.0521 * 3840) / 100).toBeGreaterThan(1.9);
-  });
-
-  it("keeps the gate fields on the 24 px absolute floor (M6-A.1, audit H1)", () => {
-    expect(css).toContain(".bp-gate-form label");
-    expect(css).toContain("font-size: max(24px, calc(var(--bp-u) * 28))");
   });
 
   it("keeps every console surface on the scale", () => {

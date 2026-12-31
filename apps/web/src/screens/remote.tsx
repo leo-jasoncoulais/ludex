@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { api, USING_MOCKS } from "@/lib/api";
 import { useDocumentTitle } from "@/lib/document-title";
-import { usePadBack } from "@/components/console/input/use-pad-back";
+import { usePadBack } from "@/lib/input/use-pad-back";
 import { errorMessage } from "@/lib/http";
 import { cn } from "@/lib/cn";
 import { formatBytes, formatRelative } from "@/lib/format";

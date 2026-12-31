@@ -8,29 +8,31 @@ import { consoleAccent } from "./console-room";
 import type { ThemeTokens } from "./types";
 
 /* --------------------------------------------------------------------------
-   Cabinet contrast (#237, #268).
+   Console contrast.
 
-   The console paints words on near-black at three metres, so the target is not
-   AA's 4.5:1 but 7:1. Cabinet resolves every room from the app's own tokens
-   (Night casts them warm, Projector steps them to black, Daylight renders the
-   app's light map) and then runs the TV-safe pass, so every pair below is the
-   contract the components inherit. The one composed surface is the wallpaper:
-   stage text sits over art under a veil, and this file bounds that worst case.
+   The Console paints words on a wall at three metres, so the target is not
+   AA's 4.5:1 but 7:1. Every room is resolved from the app's own tokens (Night
+   casts them warm, Projector steps them to black, Daylight renders the app's
+   light map) and then runs the TV-safe pass, so every pair below is the
+   contract the components inherit. The one composed surface is the wall: the
+   hero copy sits over full-bleed artwork under a veil, and this file bounds
+   that worst case.
 
-   Values are mirrored from `styles/index.css`; the test fails if the two drift.
+   Values are mirrored from `styles/console.css`; the test fails if they drift.
    -------------------------------------------------------------------------- */
 
 const css = fs.readFileSync(
-  path.join(new URL("../styles", import.meta.url).pathname, "index.css"),
+  path.join(new URL("../styles", import.meta.url).pathname, "console.css"),
   "utf8",
 );
 
-/** Mirrors `.bp-root[data-console-room="night"][data-console-wall="artwork"]`. */
-const ART_OPACITY = 0.4;
-const WASH = 0.8;
+/** Mirrors `--cx-wall-opacity` and `--cx-wall-veil` on `.cx-root`. */
+const ART_OPACITY = 0.6;
+const VEIL = 0.86;
 
-function surfaceOver(stage: string, art: string): string {
-  return mixHex(mixHex(stage, art, ART_OPACITY), stage, WASH);
+/** The copy column: artwork at wall opacity, under the veil. */
+function surfaceOver(wall: string, art: string): string {
+  return mixHex(mixHex(wall, art, ART_OPACITY), wall, VEIL);
 }
 
 function lightTokens(): ThemeTokens {
@@ -50,9 +52,12 @@ function forRoom(room: ConsoleRoom, themeId: string): ThemeTokens {
 }
 
 describe("console contrast", () => {
-  it("keeps the wallpaper veil in sync with the stylesheet", () => {
-    expect(css).toContain(`--bp-wall-opacity: ${ART_OPACITY};`);
-    expect(css).toContain(`var(--stage) ${WASH * 100}%`);
+  it("keeps the wall veil in sync with the stylesheet", () => {
+    expect(css).toContain(`--cx-wall-opacity: ${ART_OPACITY};`);
+    expect(css).toContain(`--cx-wall-veil: ${VEIL * 100}%;`);
+    expect(css).toContain("opacity: var(--cx-wall-opacity);");
+    // The copy column holds the full veil until past the longest hero line.
+    expect(css).toMatch(/var\(--bg\) var\(--cx-wall-veil\), transparent\) 48%/);
   });
 
   it("clears 7:1 for every pair the console paints, in every room and theme", () => {
@@ -87,34 +92,33 @@ describe("console contrast", () => {
     expect(failures).toEqual([]);
   });
 
-  it("keeps primary stage text above 7:1 over the worst possible artwork", () => {
-    // Pure white and pure black art are the two extremes; the veil is centred
-    // on the stage, so one of them is the worst case for any stage polarity.
+  it("keeps the hero copy above 7:1 over the worst possible artwork", () => {
+    // Pure white and pure black art are the two extremes; the veil is the
+    // wall colour, so one of them is the worst case for any polarity.
     const failures: string[] = [];
     for (const theme of BUILTIN_THEMES) {
       for (const room of CONSOLE_ROOMS) {
         const tokens = forRoom(room, theme.id);
         for (const art of ["#ffffff", "#000000"]) {
-          const surface = surfaceOver(tokens.stage, art);
-          const ratio = roundRatio(contrastRatio(tokens["stage-ink"], surface));
-          if (ratio < 7) failures.push(`${theme.id}/${room} over ${art}: stage-ink = ${ratio}`);
+          const surface = surfaceOver(tokens.bg, art);
+          const ratio = roundRatio(contrastRatio(tokens.ink, surface));
+          if (ratio < 7) failures.push(`${theme.id}/${room} over ${art}: ink = ${ratio}`);
         }
       }
     }
     expect(failures).toEqual([]);
   });
 
-  it("documents the worst secondary stage pair", () => {
-    // `stage-ink-2` is the description tone over the backdrop. It cannot reach
-    // 7:1 against pure white art without killing the wallpaper, so the bound is
-    // recorded here: 6.2:1 or better in the worst case, above AA.
+  it("keeps the hero meta line readable over the worst possible artwork", () => {
+    // `ink-2` carries the meta line over the wall. It cannot hold 7:1 against
+    // pure white art without killing the artwork, so the bound is AA.
     let worst = Number.POSITIVE_INFINITY;
     let where = "";
     for (const theme of BUILTIN_THEMES) {
       for (const room of CONSOLE_ROOMS) {
         const tokens = forRoom(room, theme.id);
         for (const art of ["#ffffff", "#000000"]) {
-          const ratio = roundRatio(contrastRatio(tokens["stage-ink-2"], surfaceOver(tokens.stage, art)));
+          const ratio = roundRatio(contrastRatio(tokens["ink-2"], surfaceOver(tokens.bg, art)));
           if (ratio < worst) {
             worst = ratio;
             where = `${theme.id}/${room} over ${art}`;
@@ -122,7 +126,7 @@ describe("console contrast", () => {
         }
       }
     }
-    expect(worst, `worst secondary stage pair: ${where}`).toBeGreaterThanOrEqual(6.2);
+    expect(worst, `worst meta pair: ${where}`).toBeGreaterThanOrEqual(4.5);
   });
 
   it("lifts an artwork accent to 7:1 or keeps the theme signal", () => {

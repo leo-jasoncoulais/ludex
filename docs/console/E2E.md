@@ -1,172 +1,92 @@
-# Console end-to-end specs (#302)
+# Console end-to-end specs
 
-The Console's input is a fake standard gamepad, not a mocked React hook. The
-pad object is installed before the bundle, `navigator.getGamepads` returns it,
-and the application's real polling loop decodes it with the real controller
-profile. Every assertion therefore goes through the same code path a physical
-pad would.
+The Console is tested the way it is used: with a controller. A fake standard
+gamepad is installed before the bundle, `navigator.getGamepads()` returns it,
+and the application's own polling loop decodes it with the real controller
+profile. Nothing in the app is mocked to make a press land. Each spec also
+checks the keyboard mirror (arrows, Enter, Escape, Tab) where it matters.
 
-This page is the how-to for that harness. The evidence it produces is linked
-from [evidence.md](evidence.md).
+## What each file pins
 
-## What runs
-
-| File | What it proves |
+| File | What it pins |
 |---|---|
-| `e2e/pad.ts` | The fake pad: 17 buttons, 4 axes, timestamp, hot-plug, A/B swap, frame discipline. |
-| `e2e/native.ts` | A minimal Tauri bridge for the native-only flows (install, launch, power). |
-| `e2e/tests/06-console.spec.ts` | Boot, deep link, Escape at the root, the raw pad path, the 1920×1080 evidence frame, overlay single-dispatch. |
-| `e2e/tests/10-console-flows.spec.ts` | Home → launch plate → B; install → Status bar + Downloads; settings persistence; Power → confirm → Cancel. |
-| `e2e/tests/07-console-visual.spec.ts` | Capture-only TV matrix: 720p/1080p/4K plus a 5 % overscan crop. |
-| `e2e/tests/08-console-antislop.spec.ts` | The 24u type floor, Cabinet rules and desktop leaks, read from the rendered DOM. |
-| `e2e/tests/09-console-perf.spec.ts` | Opt-in TV probe: boot, rail frames, long tasks, heap, rAF chains. |
+| `e2e/pad.ts` | The fake pad: 17 buttons, 4 axes, hot-plug, A/B swap, frame discipline. |
+| `e2e/native.ts` | A small Tauri bridge for the device-only flows: installs, a seeded download queue, launch, settings, power. Answers are copies, like real IPC. |
+| `e2e/tests/console-helpers.ts` | Boot, the seeded library (8 favourites, 20 shelf games), the ring, the legend, D-pad walks, the on-screen keyboard and the ten-foot contract. |
+| `06-console-shell` | Boot on Home; LB/RB through the tabs, stopping at both ends; the top bar; every navigation replaces the URL under `#/console`; deep links and the legacy route; B returns to the exact tile; the power menu on Start; a confirmation opens on Cancel; a disabled action says why; Exit Console mode; the legend, surface by surface; the first press of every button acts and a held D-pad repeats; the keyboard mirror; hot-plug. |
+| `07-console-gates` | Signed out: the pairing code and its approval from another device; the account form typed on the on-screen keyboard (shift, lock, symbols, delete, cancel, physical keys); first launch (scale and safe area); no server and Try again; setup pending; offline. |
+| `08-console-home-library` | Home: the hero follows the ring, rails, the "more" tile; on a device, Play and the launch plate. Library: the grid walk, LT/RT paging, row-by-row Up, Filter & sort and its memory. Search typed on the pad, recents, a physical keyboard. Collections: create, fill, trim, rename, delete. Game page: sections on LB/RB, favourite on X; on a device, the install sheet, one `install_game`, uninstall behind a confirmation. |
+| `09-console-activity-settings` | Downloads in a browser and on a device (pause, resume, reorder on LT/RT, options, cancel behind a confirmation, clear history). Notifications: real friend requests, the badge, mark as read, activity rows. Settings: every section and every row by pad; display scale and safe area persist; the button test; Home rails; language; sign out; exit. |
+| `10-console-quality` | The ten-foot contract on every screen, sheet, dialog and gate at 1280×720 and 1920×1080, and at 720p with the compact and large scales and the widest safe area. |
 
-`scripts/e2e.sh` is the harness: it builds the web UI and the server, starts an
-isolated main server with an admin and one indexed archive, a second fresh
-server for setup, and a local HTTP server for ingest. Playwright runs with one
-worker because the suite shares those servers and the seeded library.
-
-## The fake pad
-
-```ts
-const pad = await installFakePad(page);   // before page.goto
-await page.goto(consoleUrl());
-await pad.tap("a");                        // confirm: press, two frames, release
-await pad.tap("b");                        // back
-await pad.hold("right", 700);              // crosses the 380 ms repeat delay
-await pad.chord(["lb", "rb"]);             // both shoulders in one frame
-await pad.disconnect();                    // hot-unplug
-await pad.connect();                       // hot-plug
-```
-
-- Install it **before** `page.goto`: `addInitScript` only applies to documents
-  created afterwards.
-- Every state change waits two animation frames, so the assertion cannot race
-  the rAF poll. `tap`/`hold`/`chord` press and release inside the page, which
-  keeps the press visible for at least two polls on a loaded CI runner.
-- `pad.tap("a")` is the standard mapping's button 0. A Nintendo pad is
-  `pad.setABSwap(true)`; the application reads the mapping, the spec does not
-  swap its own inputs.
-- `pad.state()` reads the pad the page sees; `pad.events()` is the hot-plug
-  history. Use them when the assertion is about the harness, not the UI.
-
-Keep one press per assertion. A spec that presses twice and then checks two
-things cannot tell a swallowed press from a double dispatch; that is the exact
-failure the overlay test exists to catch.
-
-## The native bridge
-
-The browser build is a companion: it browses and downloads, but `isNative()` is
-false and installs, launches and sleeps do not exist. Three flows in #302 only
-exist on the native path, so `e2e/native.ts` installs a small Tauri bridge
-before the bundle:
-
-```ts
-const bridge = await installNativeBridge(page, {
-  serverUrl: process.env.LUDEX_E2E_BASE_URL!,
-  token: process.env.LUDEX_E2E_TOKEN!,
-  installed: [{ gameId }],   // Play instead of Install
-  holdLaunch: true,          // launch_game stays pending: the plate reaches "slow"
-});
-```
-
-It answers `get_settings`, `console_mode`, `window_state`, `sleep_capability`,
-`list_installed`, `list_install_jobs`, `install_game` and `launch_game`, and
-implements the event plugin (`plugin:event|listen`) so `install://progress` and
-the other Tauri listeners work. Every other command returns `null`, which the
-app already treats as "older desktop". It records **command names only** — the
-install command carries the session token in its arguments.
-
-What it proves: the real `isNative()` branches, the real install dialog, the
-real downloads provider and its progress listener, the real launch plate, the
-real Power confirmation, and the real single input owner above all of them.
-
-What it does not prove: a process spawn, a real archive on disk, a real OS
-sleep or quit. Those are hardware checks in
-[NATIVE-CHECKLIST.md](NATIVE-CHECKLIST.md); the browser spec asserts the visible
-flow and says so in its comments.
-
-## Add a spec
-
-1. Put it in `e2e/tests/`, numbered like the rest (`11-...`). Import
-   `test`/`expect` from `@playwright/test`.
-2. Sign in before the app boots:
-   ```ts
-   test.beforeEach(async ({ page }) => {
-     await signInAsAdmin(page);
-   });
-   ```
-3. Install the pad (and the native bridge, if the flow is native-only) **before
-   `page.goto`**.
-4. Navigate with `consoleUrl("/settings/appearance")`, not a hand-built hash;
-   the helper honours `LUDEX_E2E_CONSOLE_PATH`.
-5. Wait for a real surface, not the skeleton: a `[data-bp-card='true']` or a
-   `[data-bp-settings-row='true']`. The shell fades in; an assertion on an
-   opacity-0 header is a flake.
-6. Press once, then assert the consequence: the surface, the active row, the
-   focused card (`[data-gamepad-focus='true']`), the route, or the recorded
-   native command.
-7. Wrap the page in `watchConsole(page)` and call `errors.assertClean()` at the
-   end. A React error must fail the spec, not scroll past in the log.
-
-```ts
-test("the Room row cycles from the pad", async ({ page }) => {
-  const errors = watchConsole(page);
-  const pad = await installFakePad(page);
-  await page.goto(consoleUrl("/settings/appearance"));
-  await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
-
-  const room = page.getByRole("button", { name: /^Room: / });
-  await expect(room).toHaveAttribute("aria-label", "Room: Night");
-  await pad.tap("down");                    // composition -> room
-  await expect(room).toHaveAttribute("data-system-active", "true");
-  await pad.tap("a");
-  await expect(room).toHaveAttribute("aria-label", "Room: Projector");
-
-  errors.assertClean();
-});
-```
-
-A flow that needs more than a few seconds (the launch plate's 8 s line) sets
-`test.setTimeout(60_000)` — the default is already 60 s in
-`e2e/playwright.config.ts`; do not shorten it with fake timers, because the
-input loop is real.
+The contract, from `expectContract` in the helpers, read from the rendered
+DOM: the focused element has a box, a drawn ring, nothing on top of it, and
+sits on screen and inside the chosen safe area; no text under the type floor;
+no native scrolling and no scrolled element; no layout-property transition or
+animation; no blur or backdrop filter; no form control, `contenteditable` or
+`aria-modal` (the Console has its own keyboard and focus scopes).
 
 ## Run it
 
 ```bash
-# Full harness: builds web + server, starts the fixtures, runs every spec.
+# Everything: builds the web UI and the server, starts the fixtures, runs every spec.
 scripts/e2e.sh
 
-# Reuse an already-built server binary and a running harness:
-LUDEX_E2E_BIN=target/debug/ludex-server scripts/e2e.sh
-pnpm --filter @ludex/e2e exec playwright test tests/10-console-flows.spec.ts
+# Reuse a server binary and an already built apps/web/dist.
+LUDEX_E2E_BIN=target/debug/ludex-server LUDEX_E2E_SKIP_WEB_BUILD=1 scripts/e2e.sh
 
-# One spec against a harness whose env is already exported:
-source <harness env>   # LUDEX_E2E_BASE_URL, LUDEX_E2E_TOKEN, LUDEX_E2E_GAMES_DIR
-pnpm --filter @ludex/e2e exec playwright test tests/10-console-flows.spec.ts
+# One spec against a harness whose environment is exported
+# (LUDEX_E2E_BASE_URL, LUDEX_E2E_TOKEN, LUDEX_E2E_GAMES_DIR, ...).
+pnpm --filter @ludex/e2e exec playwright test tests/08-console-home-library.spec.ts
 ```
 
-`LUDEX_E2E_CONSOLE_PATH` overrides the shell path (default `/console`);
-`/bigpicture` is only a redirect since #267.
+The suite runs with one worker: the specs share one server and its library.
+Specs that change the account (language, preferences, collections,
+notifications) put it back in `afterEach`, so a failed run does not poison the
+next one. A failure leaves a screenshot and a trace in `e2e/test-results/`
+(`pnpm e2e:report`).
 
-## Debug a failure
+## Write a spec
 
-- `?gamepadDebug=1` on the console URL renders the diagnostics panel the input
-  loop writes: the pad id, decoded action, profile and raw axes.
-- `?motionDebug=1` renders the motion probe: which transitions ran and how long
-  they took.
-- Playwright keeps a trace on failure (`trace: retain-on-failure`) under
-  `e2e/test-results/`; open it with `pnpm e2e:report`.
-- `e2e/test-results/console-visual-gate/` holds the red-on-grey diff when the
-  visual gate fails.
+```ts
+import { installFakePad } from "../pad";
+import { bootConsole, expectLegend, expectSurface, walkTo } from "./console-helpers";
 
-## Rules
+test("the library opens a game", async ({ page }) => {
+  const pad = await bootConsole(page, "/library");     // pad installed, shell ready, ring on screen
+  await walkTo(page, pad, page.locator("[data-game-id]").nth(3));
+  await expectLegend(page, { a: "Details" });
+  await pad.tap("a");
+  await expectSurface(page, "game");
+});
+```
 
-- No mocked input hooks. If a test needs a different pad, configure the fake
-  pad; do not stub `useGamepad`.
-- No second input owner. A spec that installs two providers is testing a bug.
-- A browser assertion never claims a process started. Say what the browser can
-  see, and point the hardware half at `NATIVE-CHECKLIST.md`.
-- Keep the console error-free: `watchConsole` is part of the assertion, not
-  decoration.
+- Drive with the pad (`pad.tap`, `pad.hold`) and read what a player sees: the
+  ring (`document.activeElement`, always a `[data-cx-focus]`), the legend
+  (`[data-cx-legend]`) and the surface (`.cx-root[data-cx-surface]`, or
+  `data-cx-gate` before sign-in).
+- A press must land after the pad loop has polled at least one frame since the
+  last mount; `pad.tap` does, a hand-rolled `evaluate` may not.
+- Device-only behaviour goes through `installNativeBridge` and asserts the
+  commands it recorded, each exactly once.
+- A server search is fuzzy: select seeded games by title prefix, as the helpers do.
+
+## Screenshots and the visual gate
+
+`e2e/console-screenshots.mjs` renders the demo build (`VITE_USE_MOCKS=true`, no
+server) and captures 28 views at 720p, 1080p and 4K, with a 5 % overscan crop of
+each. It is driven by the same kind of fake pad, with motion off, a fixed clock
+and the demo's install simulator stopped, so two runs give the same pixels.
+
+```bash
+node e2e/console-screenshots.mjs                    # build, capture, write the baselines and manifest.json
+node e2e/console-screenshots.mjs --gate --only 720  # compare with the baselines (CI runs 720 and 1080)
+LUDEX_VISUAL_UPDATE=1 node e2e/console-screenshots.mjs --gate   # re-approve after an intended change
+```
+
+`--skip-build` reuses `apps/web/dist`, which must then be a demo build;
+`--views home,power` narrows a run; `--previews <dir>` also writes lossless
+1080p frames. The baselines live in `docs/assets/screenshots/console/`; a failed
+comparison leaves `<frame>.diff.png` and `<frame>.actual.png` in
+`e2e/test-results/console-visual-gate/`. A capture also fails when the ring, the
+top bar or the legend leaves the safe area, or when a page error is thrown.

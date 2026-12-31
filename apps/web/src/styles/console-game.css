@@ -1,0 +1,588 @@
+/* Console: game screens. Theme tokens only; transitions on transform and opacity only. */
+
+/* ---------------------------------- stage ---------------------------------
+   The page is one tall strip: the poster on top, the sheet under it. Only the
+   strip's transform moves, so going from one half to the other never lays
+   anything out again. `--cx-game-peek` is the slice of the sheet (its tabs)
+   that stays visible under the poster.
+   -------------------------------------------------------------------------- */
+
+.cx-game-frame {
+  --cx-game-peek: calc(var(--u) * 112);
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.cx-game-stage {
+  height: 100%;
+  transition: transform var(--cx-slow) var(--cx-ease);
+  will-change: transform;
+}
+.cx-game-stage[data-zone="sheet"] {
+  transform: translate3d(0, calc(-100% + var(--cx-game-peek)), 0);
+}
+
+/* A veil over the wall once the sheet is up: lists need a calm ground. */
+.cx-game-shade {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--bg) 86%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--cx-slow) linear;
+}
+.cx-game-shade[data-on="true"] {
+  opacity: 1;
+}
+
+/* ---------------------------------- hero ---------------------------------- */
+
+.cx-game-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: calc(100% - var(--cx-game-peek));
+  padding: 0 var(--safe-x) calc(var(--u) * 64);
+  transition: opacity var(--cx-move) linear;
+}
+.cx-game-stage[data-zone="sheet"] .cx-game-hero {
+  opacity: 0;
+}
+.cx-game-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 18);
+  max-width: calc(var(--u) * 1520);
+  animation: cx-hero-in var(--cx-move) var(--cx-ease) both;
+}
+.cx-game-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 10);
+}
+.cx-game-title {
+  display: -webkit-box;
+  max-width: 16ch;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--cx-hero);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-wrap: balance;
+}
+.cx-game-title[data-long="true"] {
+  max-width: 24ch;
+  font-size: calc(var(--u) * 64);
+}
+.cx-game-synopsis {
+  display: -webkit-box;
+  max-width: 60ch;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--cx-body);
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.cx-game-progress {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 14);
+  width: calc(var(--u) * 760);
+  max-width: 100%;
+  padding-block: calc(var(--u) * 6);
+}
+.cx-game-progress-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 6) calc(var(--u) * 24);
+  color: var(--ink-2);
+  font-size: var(--cx-meta);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.cx-game-progress-phase {
+  color: var(--ink);
+  font-weight: 700;
+}
+.cx-game-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--u) * 16);
+  margin-top: calc(var(--u) * 14);
+}
+
+/* ---------------------------------- sheet --------------------------------- */
+
+.cx-game-sheet {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.cx-game-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 40);
+  height: var(--cx-game-peek);
+  padding-inline: var(--safe-x);
+}
+.cx-game-tabs {
+  display: flex;
+  flex: none;
+  gap: calc(var(--u) * 10);
+}
+.cx-game-bar-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-family: var(--font-display);
+  font-size: var(--cx-lead);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--cx-move) linear;
+}
+.cx-game-stage[data-zone="sheet"] .cx-game-bar-title {
+  opacity: 1;
+}
+.cx-game-panel {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* One scrolling column per section. Blocks keep a reading width; the media
+   rail opts out and runs to the glass. */
+.cx-game-scroll {
+  scroll-padding-block: calc(var(--u) * 150) calc(var(--u) * 48);
+}
+.cx-game-scroll-track {
+  padding-inline: var(--safe-x);
+}
+.cx-game-column {
+  display: flex;
+  flex-direction: column;
+}
+.cx-game-block {
+  width: calc(var(--u) * 1180);
+  max-width: 100%;
+  padding-bottom: calc(var(--u) * 48);
+}
+.cx-game-block[data-wide="true"] {
+  width: calc(var(--u) * 1480);
+}
+.cx-game-count {
+  margin-left: calc(var(--u) * 14);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.cx-game-note {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--u) * 20);
+  max-width: 70ch;
+  padding: calc(var(--u) * 20) calc(var(--u) * 28);
+  border-radius: var(--cx-radius);
+  background: var(--cx-fill);
+  color: var(--ink-2);
+  font-size: var(--cx-meta);
+  line-height: 1.4;
+}
+.cx-game-note > svg {
+  flex: none;
+  margin-top: calc(var(--u) * 2);
+  font-size: var(--cx-lead);
+}
+.cx-game-column > .cx-game-note {
+  margin-bottom: calc(var(--u) * 36);
+}
+.cx-game-note[data-tone="warn"] {
+  color: var(--warn);
+}
+.cx-game-note[data-tone="danger"] {
+  color: var(--danger);
+}
+
+/* --------------------------------- about ---------------------------------- */
+
+.cx-game-about {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: calc(var(--u) * 64);
+  padding: calc(var(--u) * 36) calc(var(--u) * 40);
+  border-radius: var(--cx-radius-lg);
+  background: var(--cx-fill);
+  text-align: left;
+}
+.cx-game-about::after {
+  border-radius: calc(var(--cx-radius-lg) + var(--u) * 7);
+}
+.cx-game-about:focus {
+  background: var(--cx-fill-strong);
+}
+.cx-game-about-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: calc(var(--u) * 24);
+  min-width: 0;
+}
+.cx-game-about-excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--cx-body);
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+.cx-game-about-excerpt[data-empty="true"] {
+  color: var(--ink-2);
+}
+.cx-game-about-more {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  color: var(--signal-text);
+  font-size: var(--cx-meta);
+  font-weight: 700;
+  opacity: 0.55;
+  transition: opacity var(--cx-fast) linear;
+}
+.cx-game-about:focus .cx-game-about-more {
+  opacity: 1;
+}
+
+.cx-game-facts {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 14);
+  min-width: 0;
+  margin: 0;
+}
+.cx-game-fact {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 2);
+  min-width: 0;
+}
+.cx-game-fact > dt,
+.cx-game-stat > dt,
+.cx-game-space-facts dt {
+  color: var(--ink-3);
+  font-size: calc(var(--u) * 20);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cx-game-fact > dd {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--cx-meta);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cx-game-about > .cx-game-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: calc(var(--u) * 22) calc(var(--u) * 36);
+}
+.cx-game-facts[data-layout="grid"] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--u) * 24) calc(var(--u) * 40);
+  padding: calc(var(--u) * 8) calc(var(--u) * 28) calc(var(--u) * 24);
+}
+.cx-game-fact[data-wide="true"] {
+  grid-column: 1 / -1;
+}
+
+/* --------------------------------- media ---------------------------------- */
+
+.cx-game-media {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 14);
+  margin-inline: calc(var(--safe-x) * -1);
+  padding-bottom: calc(var(--u) * 48);
+}
+.cx-game-media > .cx-section-title {
+  padding-inline: var(--safe-x);
+}
+.cx-game-media-track {
+  gap: var(--cx-gap);
+  padding-block: calc(var(--u) * 14);
+}
+.cx-game-shot {
+  flex: none;
+  width: calc(var(--u) * 464);
+  aspect-ratio: 16 / 9;
+  overflow: visible;
+  border-radius: var(--cx-radius);
+  background: var(--bg-deep);
+  transition: transform var(--cx-move) var(--cx-ease);
+}
+.cx-game-shot:focus {
+  transform: scale(1.05);
+}
+.cx-game-shot-art {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--cx-radius);
+}
+.cx-game-shot-art > img,
+.cx-game-shot-art > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cx-game-shot-badge {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  font-size: calc(var(--u) * 72);
+}
+
+/* -------------------------------- progress -------------------------------- */
+
+.cx-game-stats {
+  display: flex;
+  gap: calc(var(--u) * 72);
+  margin: 0;
+  padding: calc(var(--u) * 8) calc(var(--u) * 28) calc(var(--u) * 20);
+}
+.cx-game-stat {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 4);
+}
+.cx-game-stat > dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--cx-title);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------- layers --------------------------------- */
+
+.cx-game-layers {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+.cx-game-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+
+/* ------------------------------ install sheet ----------------------------- */
+
+.cx-overlay-sheet .cx-overlay-panel.cx-game-install {
+  width: calc(var(--u) * 880 + var(--safe-x));
+}
+.cx-game-install-list {
+  flex: 1 1 0;
+}
+.cx-game-space {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 16);
+  margin-top: calc(var(--u) * 16);
+  padding: calc(var(--u) * 24) calc(var(--u) * 28);
+  border-radius: var(--cx-radius);
+  background: var(--cx-fill);
+}
+.cx-game-space-facts {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--u) * 24);
+  margin: 0;
+}
+.cx-game-space-facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 4);
+}
+.cx-game-space-facts dd {
+  margin: 0;
+  font-size: var(--cx-lead);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.cx-game-space-note {
+  color: var(--ink-2);
+  font-size: calc(var(--u) * 22);
+  line-height: 1.4;
+}
+.cx-game-space-note[data-tone="danger"] {
+  color: var(--danger);
+  font-weight: 600;
+}
+.cx-game-install-actions {
+  display: flex;
+  gap: calc(var(--u) * 16);
+  margin-top: calc(var(--u) * 28);
+  padding-inline: calc(var(--u) * 4);
+}
+
+/* --------------------------------- reader --------------------------------- */
+
+/* The panel is as tall as its text, up to the room the overlay leaves between
+   the safe area and the legend; only then does it page. The bound is spelled
+   out because the overlay's grid row is sized by its content. */
+.cx-overlay-panel.cx-game-reader {
+  width: calc(var(--u) * 1280);
+  max-height: calc(100vh - var(--safe-y) * 2 - var(--cx-legend-h));
+}
+.cx-game-reader-body {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.cx-game-reader-body > .cx-scroller {
+  flex: 0 1 auto;
+}
+.cx-game-reader-track {
+  gap: calc(var(--u) * 24);
+  padding-block: calc(var(--u) * 4) calc(var(--u) * 24);
+}
+.cx-game-reader-text {
+  max-width: 68ch;
+  color: var(--ink);
+  font-size: var(--cx-body);
+  line-height: 1.55;
+}
+.cx-game-reader-track > .cx-game-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--u) * 20) calc(var(--u) * 48);
+  margin-top: calc(var(--u) * 16);
+  padding-top: calc(var(--u) * 32);
+  border-top: calc(var(--u) * 2) solid var(--cx-hairline);
+}
+.cx-game-reader-track > .cx-game-facts dd {
+  white-space: normal;
+}
+.cx-game-log {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: calc(var(--u) * 20);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* --------------------------------- viewer --------------------------------- */
+
+.cx-overlay-full .cx-overlay-panel.cx-game-viewer {
+  gap: calc(var(--u) * 20);
+  background: var(--bg-deep);
+}
+.cx-game-viewer-stage {
+  display: grid;
+  flex: 1 1 0;
+  place-items: center;
+  min-height: 0;
+}
+.cx-game-viewer-stage::after {
+  opacity: 0;
+}
+.cx-game-viewer-stage:focus::after {
+  opacity: 0;
+}
+.cx-game-viewer-frame {
+  position: relative;
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--cx-radius);
+  animation: cx-fade-in var(--cx-move) linear both;
+}
+.cx-game-viewer-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cx-game-viewer-caption {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 20);
+  color: var(--ink-2);
+  font-size: var(--cx-meta);
+  font-weight: 600;
+}
+.cx-game-viewer-count {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------- skeleton -------------------------------- */
+
+.cx-game-skeleton {
+  position: absolute;
+  inset: auto var(--safe-x) calc(var(--u) * 176);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 22);
+}
+.cx-game-bone {
+  display: block;
+  border-radius: var(--cx-radius);
+  background: var(--cx-fill-strong);
+  animation: cx-game-pulse 1400ms linear infinite alternate;
+}
+.cx-game-bone[data-shape="tag"] {
+  width: calc(var(--u) * 180);
+  height: calc(var(--u) * 40);
+  border-radius: calc(var(--u) * 20);
+}
+.cx-game-bone[data-shape="title"] {
+  width: calc(var(--u) * 760);
+  height: calc(var(--u) * 88);
+}
+.cx-game-bone[data-shape="meta"] {
+  width: calc(var(--u) * 560);
+  height: calc(var(--u) * 28);
+}
+.cx-game-bone[data-shape="button"] {
+  width: calc(var(--u) * 280);
+  height: calc(var(--u) * 88);
+  margin-top: calc(var(--u) * 14);
+  border-radius: calc(var(--u) * 44);
+}
+@keyframes cx-game-pulse {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}

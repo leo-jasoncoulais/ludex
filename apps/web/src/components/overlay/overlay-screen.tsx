@@ -5,7 +5,7 @@ import { api, tokenStore } from "@/lib/api";
 import { formatBytes, formatPercent, formatSpeed } from "@/lib/format";
 import { errorMessage } from "@/lib/http";
 import { isNative, native } from "@/lib/native";
-import { useInputScope } from "@/components/console/input/input-provider";
+import { useInputScope } from "@/lib/input/input-provider";
 import { applyGamepadFocus, moveTargetIndex, type MoveAction } from "@/lib/gamepad-core";
 import { useControllerProfile } from "@/lib/use-controller-profile";
 import { jobProgressPercent } from "@/lib/install-phase";
@@ -138,6 +138,22 @@ export function OverlayScreen({ mode, onClose }: OverlayScreenProps) {
     const frame = requestAnimationFrame(() => focusTargets(rootRef.current)?.[0]?.focus({ preventScroll: true }));
     return () => cancelAnimationFrame(frame);
   }, []);
+
+  // The floating window is hidden, never destroyed: the same component lives
+  // through every open. Each open must start clean, or the panel comes back
+  // on the tab it was left on, with "press again to exit the game" still
+  // armed from the last time.
+  const shown = mode === "window" && status.open;
+  const statusRef = useRef(status);
+  statusRef.current = status;
+  useEffect(() => {
+    if (!shown) return;
+    setConfirmExit(false);
+    setError(null);
+    setTab(defaultOverlayTab(statusRef.current));
+    const frame = requestAnimationFrame(() => focusTargets(rootRef.current)?.[0]?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(frame);
+  }, [shown]);
 
   const close = useCallback(() => {
     if (isNative()) void native.closeOverlay().catch(() => undefined);

@@ -5,7 +5,7 @@ import { t } from "@/lib/i18n";
 import { useSettings } from "@/state/settings";
 import { MOTION_MODES } from "@/lib/motion-preference";
 import { useSystemReducedMotion } from "@/lib/use-motion-preference";
-import { consoleMotionLabel } from "@/components/console/labels";
+import { consoleMotionLabel } from "@/lib/console/labels";
 import { useToast } from "@/state/toasts";
 import { Badge, Button, Segmented, Switch, Textarea } from "@/components/ui/controls";
 import { BigPictureSoundPanel } from "@/components/settings/sound-panel";

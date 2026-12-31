@@ -47,7 +47,7 @@ import {
   type FilterKey,
 } from "@/lib/library-filters";
 import { focusGamepadTarget, gamepadDebugEnabled, type GamepadAction } from "@/lib/gamepad";
-import { useInput, useInputScope } from "@/components/console/input/input-provider";
+import { useInput, useInputScope } from "@/lib/input/input-provider";
 import { moveTargetIndex, type TargetRect } from "@/lib/gamepad-core";
 import { GamepadDebugPanel } from "@/components/gamepad/gamepad-debug";
 import { useControllerProfile } from "@/lib/use-controller-profile";

@@ -3,14 +3,14 @@ import { t } from "@/lib/i18n";
 import { firstRumblePad, pulsePad } from "@/lib/gamepad";
 import { uiSound } from "@/lib/ui-sound";
 import { Switch } from "@/components/ui/controls";
-import { Glyph } from "@/components/console/glyphs";
+import { Check, Vibrate, Volume2, VolumeX } from "lucide-react";
 import {
   clampVolume,
   type CueId,
   type SoundPrefs,
 } from "@/lib/ui-sound-specs";
-import { hapticsActive, hapticsStrengthLabel } from "@/components/console/controller";
-import { useBigPicturePrefs } from "@/components/console/use-controller-prefs";
+import { hapticsActive, hapticsStrengthLabel } from "@/lib/console/controller";
+import { useBigPicturePrefs } from "@/lib/console/use-controller-prefs";
 
 /* --------------------------------------------------------------------------
    Settings → Appearance → Big Picture sound (#198).
@@ -40,12 +40,12 @@ function SoundToggle({
   detail: string;
   icon: "sound" | "haptics";
 }) {
-  const glyph = icon === "sound" ? (enabled ? "volume" : "volumeOff") : "vibrate";
+  const Icon = icon === "sound" ? (enabled ? Volume2 : VolumeX) : Vibrate;
   return (
     <div className="flex items-start justify-between gap-4 border-b border-line py-3">
       <div className="min-w-0">
         <p className="flex items-center gap-2 text-bp-body font-medium text-ink">
-          <Glyph name={glyph} className={cn("size-[calc(var(--bp-u)*22)]", enabled ? "text-signal-text" : "text-ink-3")} />
+          <Icon aria-hidden="true" className={cn("size-[calc(var(--bp-u)*22)]", enabled ? "text-signal-text" : "text-ink-3")} />
           {label}
         </p>
         <p className="mt-1 max-w-[58ch] text-bp-meta leading-relaxed text-ink-3">{detail}</p>
@@ -80,7 +80,7 @@ function StrengthChoice({
                 : "border-line text-ink-3 hover:border-line-2 hover:text-ink-2",
             )}
           >
-            {active && <Glyph name="check" className="size-[calc(var(--bp-u)*20)]" />}
+            {active && <Check aria-hidden="true" className="size-[calc(var(--bp-u)*20)]" />}
             {hapticsStrengthLabel(option)}
           </button>
         );
@@ -211,7 +211,7 @@ export function BigPictureSoundPanel() {
             "hover:border-line-2 hover:text-ink disabled:opacity-55",
           )}
         >
-          <Glyph name="vibrate" className="size-[calc(var(--bp-u)*20)]" />
+          <Vibrate aria-hidden="true" className="size-[calc(var(--bp-u)*20)]" />
           {t("Test pulse")}
         </button>
       </div>

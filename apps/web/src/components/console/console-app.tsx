@@ -2,38 +2,30 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { isNative, native } from "@/lib/native";
 import { useAuth } from "@/state/auth";
-import { ConsoleNoticeProvider } from "@/components/console/surfaces/console-notice";
-import { ConsoleKeepAwakeNotice } from "@/components/console/surfaces/console-keep-awake";
-import { ConsoleRecoveryNotice } from "@/components/console/surfaces/console-recovery-notice";
-import { ConsoleRoutes } from "@/components/console/routes";
-import {
-  ConsoleBoot,
-  ConsoleNeedsSetup,
-  ConsoleNoServer,
-  ConsoleOffline,
-  ConsoleSignedOut,
-} from "@/components/console/shell/console-gate";
-import { ConsoleFirstRun, firstRunDone } from "@/components/console/shell/console-first-run";
-import { InputProvider } from "@/components/console/input/input-provider";
+import "@/styles/console.css";
+import "@/styles/console-library.css";
+import "@/styles/console-game.css";
+import "@/styles/console-activity.css";
+import "@/styles/console-settings.css";
+import { renderConsoleScreen } from "./screens";
+import { ConsoleShell } from "./shell/console-shell";
+import { BootGate, FirstRunGate, NeedsSetupGate, NoServerGate, OfflineGate, SignedOutGate, firstRunDone } from "./shell/gates";
 
 /**
- * The lazy `/console/*` entry (#267).
+ * The lazy `/console/*` entry.
  *
- * This is a sibling of the desktop shell in the same SPA, not a second webview:
- * `app.tsx` mounts it outside `Gate`, so it owns its boot and gate screens and
- * never shows the desktop login. Providers stay global (one QueryClient, Auth,
- * Settings, I18n, downloads store); the console adds only its own notice
- * surface. Desktop globals (toasts, onboarding, PWA prompts, update dialog,
- * overlay host) live behind `AppShell` and therefore cannot paint here.
+ * A sibling of the desktop shell in the same SPA: `app.tsx` mounts it outside
+ * the desktop `Gate`, so it owns its boot and sign-in screens and never shows
+ * the desktop login. Providers stay global (one QueryClient, Auth, Settings,
+ * I18n, downloads, input); everything visual is the Console's own.
  */
+
 /**
- * Native navigation (#267): the desktop sets the hash and emits
- * `ui://navigate`, because a hash assignment alone does not wake
- * `HashRouter`. The desktop shell subscribes through `useNativeEvents`; the
- * Console is its own shell, so it subscribes here. The floating overlay's
- * "Console mode" also arrives on the main window through `overlay://navigate`.
+ * The desktop sets the hash and emits `ui://navigate`, because a hash
+ * assignment alone does not wake `HashRouter`. The floating overlay's
+ * "Console mode" arrives the same way through `overlay://navigate`.
  */
-function useConsoleNativeNavigation() {
+function useNativeNavigation(): void {
   const navigate = useNavigate();
   useEffect(() => {
     if (!isNative()) return;
@@ -56,12 +48,8 @@ function useConsoleNativeNavigation() {
   }, [navigate]);
 }
 
-export function ConsoleApp() {
-  const { ready, bootError, user, setup, retryBoot } = useAuth();
-  const [firstDone, setFirstDone] = useState(firstRunDone);
-  useConsoleNativeNavigation();
+function useOnline(): boolean {
   const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
-
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
     window.addEventListener("online", update);
@@ -71,27 +59,22 @@ export function ConsoleApp() {
       window.removeEventListener("offline", update);
     };
   }, []);
+  return online;
+}
 
-  if (!ready) return <ConsoleBoot />;
-  if (bootError) return <ConsoleNoServer message={bootError} />;
-  if (setup?.needsSetup) return <ConsoleNeedsSetup />;
-  // When signed in, allow booting into Console Home offline so locally
-  // installed games still play; cold signed-out offline stays on the gate.
-  if (!online && !user) return <ConsoleOffline onRetry={retryBoot} />;
-  if (!user) return <ConsoleSignedOut />;
-  if (!firstDone) {
-    return (
-      <InputProvider>
-        <ConsoleFirstRun onDone={() => setFirstDone(true)} />
-      </InputProvider>
-    );
-  }
+export function ConsoleApp() {
+  const { ready, bootError, user, setup, retryBoot } = useAuth();
+  const [firstDone, setFirstDone] = useState(firstRunDone);
+  const online = useOnline();
+  useNativeNavigation();
 
-  return (
-    <ConsoleNoticeProvider>
-      <ConsoleKeepAwakeNotice />
-      <ConsoleRecoveryNotice />
-      <ConsoleRoutes />
-    </ConsoleNoticeProvider>
-  );
+  if (!ready) return <BootGate />;
+  if (bootError) return <NoServerGate message={bootError} />;
+  if (setup?.needsSetup) return <NeedsSetupGate />;
+  // A signed-in device boots into Home offline so installed games still play;
+  // a cold signed-out one has nothing to show but the way back online.
+  if (!online && !user) return <OfflineGate onRetry={retryBoot} />;
+  if (!user) return <SignedOutGate />;
+  if (!firstDone) return <FirstRunGate onDone={() => setFirstDone(true)} />;
+  return <ConsoleShell renderScreen={renderConsoleScreen} />;
 }

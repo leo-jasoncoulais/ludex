@@ -1,7 +1,7 @@
 {
   "name": "@ludex/e2e",
   "private": true,
-  "version": "0.6.3",
+  "version": "0.7.1",
   "type": "module",
   "description": "Browser end-to-end tests for Ludex (Playwright, Chromium only)",
   "scripts": {
@@ -11,7 +11,6 @@
     "install:browsers": "playwright install chromium",
     "screenshots": "node screenshots.mjs",
     "console:screenshots": "node console-screenshots.mjs",
-    "console:focus": "node console-focus-scroll.mjs",
     "brand:assets": "node cabinet-assets.mjs"
   },
   "devDependencies": {

@@ -16,7 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { api } from "@/lib/api";
-import { useInputScope } from "@/components/console/input/input-provider";
+import { useInputScope } from "@/lib/input/input-provider";
 import { moveModalFocus, type ModalHost } from "@/lib/gamepad-core";
 import { cn } from "@/lib/cn";
 import { useMotionPreference } from "@/lib/use-motion-preference";

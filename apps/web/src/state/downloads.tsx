@@ -226,14 +226,19 @@ export function replaceJob(jobs: InstallJob[], next: InstallJob): InstallJob[] {
  * transfer) then keeps the previous array identity and no consumer re-renders
  * (#237). Reordering still reuses per-job objects.
  */
-function reconcileJobs(previous: InstallJob[], next: InstallJob[]): InstallJob[] {
+export function reconcileJobs(previous: InstallJob[], next: InstallJob[]): InstallJob[] {
   if (previous === next) return previous;
   if (previous.length === 0) return next;
   const byId = new Map(previous.map((job) => [job.jobId, job]));
-  let changed = false;
-  const merged = next.map((job) => {
+  // A job that left the list (history cleared, entry removed) or changed
+  // place (moved up the queue) is a change too, even when no payload moved.
+  let changed = next.length !== previous.length;
+  const merged = next.map((job, index) => {
     const before = byId.get(job.jobId);
-    if (before && sameJob(before, job)) return before;
+    if (before && sameJob(before, job)) {
+      if (previous[index] !== before) changed = true;
+      return before;
+    }
     changed = true;
     return job;
   });

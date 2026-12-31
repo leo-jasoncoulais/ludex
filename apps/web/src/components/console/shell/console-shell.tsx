@@ -1,415 +1,306 @@
-import { AnimatePresence } from "motion/react";
-import { isNative } from "@/lib/native";
-import { GamepadDebugPanel } from "@/components/gamepad/gamepad-debug";
-import { installBridge } from "@/lib/install";
-import { ConsoleGameSurface } from "@/components/console/surfaces/console-game-surface";
-import { ConsoleOverlayInputScope } from "@/components/console/input/overlay-scope";
-import { consolePathFor  } from "@/components/console/routes/surface";
-import { SettingsAbout } from "@/components/console/settings/SettingsAbout";
-import { DisplayPreview } from "@/components/console/settings/DisplayPreview";
-import { ConsoleVolumeOsd } from "@/components/console/surfaces/console-volume";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useDocumentTitle } from "@/lib/document-title";
+import { t } from "@/lib/i18n";
+import { useInput } from "@/lib/input/input-provider";
+import { uiSound } from "@/lib/ui-sound";
+import type { CueId } from "@/lib/ui-sound-specs";
+import { useMotionPreference } from "@/lib/use-motion-preference";
+import { volumeKeyAction } from "@/lib/volume-osd";
+import { useConsoleDisplay } from "@/lib/console/display";
+import { usePointerIdle } from "@/lib/console/pointer-idle";
+import { consoleLocationFor, consolePathFor, stepTab, type ConsoleLocation } from "@/lib/console/routes";
+import { useConsoleAudio } from "@/lib/console/use-console-audio";
+import { useBigPicturePrefs } from "@/lib/console/use-controller-prefs";
+import { useConsoleRoom } from "@/lib/console/use-console-room";
+import { useConsoleSession } from "@/lib/console/use-console-session";
+import { OverlayHost } from "@/components/overlay/overlay-host";
+import { useToast } from "@/state/toasts";
+import { soundEnabled, soundReduced } from "@/theme/console-room";
+import { ConsoleProvider, ScreenActiveProvider, type ConsoleApi, type ConsoleNav } from "../core/context";
+import { dialogs } from "../core/dialogs";
+import { reveal } from "../core/focus";
 import {
-  padFamilyLabel } from "@/components/console/controller";
-import {
-  exitOf,
-  transitionOf } from "@/components/console/motion";
-import { MotionProbe } from "@/components/console/motion-probe";
-import { Backdrop } from "@/components/console/ui/Backdrop";
-import {
-  consoleRoomAttributes } from "@/theme/console-room";
-import { cssVarsFor } from "@/theme/registry";
-import { Legend } from "@/components/console/ui/Legend";
-import { ConsoleDialogs } from "@/components/console/surfaces/console-dialogs";
-import { ConsoleOverlays } from "@/components/console/surfaces/console-overlays";
-import { PowerApp } from "@/components/console/power-app";
-import { SettingsApp } from "@/components/console/settings-app";
-import { StatusStrip } from "@/components/console/ui/StatusStrip";
-import { t, tn } from "@/lib/i18n";
+  mountedEntries,
+  popPath,
+  pushPath,
+  replacePath,
+  stackFromPath,
+  switchTab,
+  topKey,
+  topPath,
+  type StackState,
+} from "../core/stack";
+import type { PadKey } from "../core/pad";
+import { useConsolePad } from "../core/use-console-pad";
+import { DialogHost } from "../ui/dialogs";
+import { Legend } from "../ui/glyph";
+import { ConsoleToasts } from "../ui/toasts";
+import { Backdrop, backdropStore } from "./backdrop";
+import { LaunchPlate } from "./launch-plate";
+import { PowerMenu } from "./power-menu";
+import { getHomePrefs } from "../data/settings-home";
+import { useConsoleNativeEvents, useInstallCues, useLibraryRefreshOnReturn } from "./use-console-events";
+import { useConsoleLaunch } from "./use-console-launch";
+import { useConsoleTheme, useGlyphFamilySync } from "./use-console-theme";
+import { VolumeOsd } from "./volume-osd";
 
-/**
- * Console 2.0 shell (#267): the same archive language at ten feet (#141) —
- * shelf, hero, cover grid and compact list — driven by one selection model,
- * one key map and one pad owner. The layout is a device preference
- * (`use-layout.ts`).
- *
- * The shell is mounted by the `/console/*` routes; its surface comes from the
- * URL, so a deep link, a browser Back and an in-shell push all land in the
- * same place. Desktop globals (toasts, update dialog, overlay host) never
- * mount here: errors render on the console's own notice surface.
- */
+/* --------------------------------------------------------------------------
+   The Console shell.
 
+   One root owns the theme, the scale, the safe area, the wall, the legend and
+   the screen stack. Screens are kept alive: the five tabs stay mounted once
+   visited and pushed screens sit on top, so B (or a bumper) returns to the
+   exact element, scroll position and filter the player left — there is no
+   state to restore because nothing was torn down.
+   -------------------------------------------------------------------------- */
 
-import { useConsoleShellModel, type ConsoleShellProps } from "./use-console-shell-model";
+export interface ConsoleShellProps {
+  /** Builds the screen for a location. Kept out of the shell so it stays a frame. */
+  renderScreen: (location: ConsoleLocation) => ReactNode;
+}
 
-export function ConsoleShell(props: ConsoleShellProps) {
-  const {
-    activateSetting,
-    activeCount,
-    activeProfile,
-    appIndex,
-    audio,
-    backdropArt,
-    body,
-    cabinet,
-    chooseConfirm,
-    chooseOverlay,
-    choosePower,
-    closeOverlay,
-    collections,
-    collectionsQuery,
-    confirm,
-    consoleDisplay,
-    consoleInputOptions,
-    debug,
-    debugMotion,
-    detail,
-    dismissLaunchPlate,
-    emit,
-    footerContext,
-    footerVisible,
-    gameOrigin,
-    gameSurfaceTarget,
-    gamepad,
-    haptics,
-    installAction,
-    installOpen,
-    installed,
-    instantMotion,
-    isFetching,
-    isPending,
-    launchPlate,
-    layout,
-    layoutSwitched,
-    level,
-    motion,
-    navRef,
-    navigate,
-    notifications,
-    notificationsQuery,
-    onConsoleKey,
-    onGamepad,
-    online,
-    openOverlay,
-    overlay,
-    overlayIndex,
-    padBattery,
-    padFamilyName,
-    padResolutionNow,
-    padSummary,
-    pendingPower,
-    power,
-    profileChoices,
-    query,
-    reduceMotion,
-    room,
-    rootRef,
-    rows,
-    runningGame,
-    searchIndex,
-    searchInputRef,
-    selectSettingsSection,
-    selected,
-    selectedProfileId,
-    serverLabel,
-    setAppIndex,
-    setInstallOpen,
-    setOverlayIndex,
-    setPendingPower,
-    setQuery,
-    setSearchIndex,
-    settings,
-    settingsRows,
-    settingsSection,
-    surfaceLabel,
-    swapAB,
-    titleFor,
-    transitions,
-    unreadNotifications,
-    user,
-    version,
-  } = useConsoleShellModel(props);
+export function ConsoleShell({ renderScreen }: ConsoleShellProps) {
+  useDocumentTitle(t("Console"));
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const input = useInput();
+  const { push: pushToast } = useToast();
+  const [room] = useConsoleRoom();
+  const [prefs] = useBigPicturePrefs();
+  const { style: displayStyle } = useConsoleDisplay();
+  const motion = useMotionPreference();
+  const session = useConsoleSession();
+  const pad = useConsolePad();
+  const audio = useConsoleAudio();
+  useConsoleNativeEvents();
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  usePointerIdle(rootRef);
+
+  const theme = useConsoleTheme();
+  const padFamily = useGlyphFamilySync(pad.connected, pad.family);
+
+  /* -------------------------------- sound -------------------------------- */
+
+  useEffect(() => {
+    void uiSound.preload();
+    const unlock = () => uiSound.resume();
+    window.addEventListener("pointerdown", unlock, { passive: true });
+    window.addEventListener("keydown", unlock);
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+      uiSound.stopAll();
+    };
+  }, []);
+  useEffect(() => {
+    uiSound.setPrefs({ ...prefs.sound, enabled: soundEnabled(room) });
+    uiSound.setReducedMotion(motion.reduce || soundReduced(room));
+  }, [prefs.sound, room, motion.reduce]);
+  useEffect(() => {
+    uiSound.setGameRunning(session.runningGame !== null);
+  }, [session.runningGame]);
+
+  const lastInput = input.lastInput;
+  const pulse = input.pulse;
+  const lastInputRef = useRef(lastInput);
+  lastInputRef.current = lastInput;
+  const cue = useCallback(
+    (id: CueId) => {
+      uiSound.play(id);
+      // A keyboard or a mouse never rumbles the pad lying on the table.
+      if (lastInputRef.current === "pad") pulse(id);
+    },
+    [pulse],
+  );
+  useInstallCues(cue);
+  useLibraryRefreshOnReturn();
+
+  /* -------------------------------- router ------------------------------- */
+
+  const [stack, setStack] = useState<StackState>(() => stackFromPath(pathname));
+  const stackRef = useRef(stack);
+  stackRef.current = stack;
+  const [powerOpen, setPowerOpen] = useState(() => consoleLocationFor(pathname)?.surface === "power");
+
+  // An outside navigation (deep link, tray, desktop shortcut) rebuilds the
+  // stack; the Console's own moves already match the URL and fall through.
+  useEffect(() => {
+    if (consoleLocationFor(pathname)?.surface === "power") {
+      setPowerOpen(true);
+      navigate(consolePathFor("home"), { replace: true });
+      return;
+    }
+    if (pathname.replace(/\/+$/, "") === topPath(stackRef.current)) return;
+    dialogs.closeAll();
+    setStack((current) => stackFromPath(pathname, current));
+  }, [pathname, navigate]);
+
+  // A cold start on the bare Console address opens the tab the player chose
+  // in Settings → Home. A deep link always wins.
+  const startedRef = useRef(false);
+  useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    if (getHomePrefs().startOn !== "library") return;
+    if (consoleLocationFor(pathname)?.surface !== "home") return;
+    navigate(consolePathFor("library"), { replace: true });
+  }, [pathname, navigate]);
+
+  const commit = useCallback(
+    (next: StackState) => {
+      stackRef.current = next;
+      setStack(next);
+      navigate(topPath(next), { replace: true });
+    },
+    [navigate],
+  );
+
+  const nav = useMemo<ConsoleNav>(() => {
+    const top = topPath(stack);
+    const location = consoleLocationFor(top) ?? { surface: "home", gameId: null, collectionId: null, section: null };
+    const apply = (next: StackState, cueOnPush = false) => {
+      const current = stackRef.current;
+      if (next === current) return;
+      if (cueOnPush && next.pushed.length > current.pushed.length) uiSound.play("openGroup");
+      commit(next);
+    };
+    return {
+      tab: stack.tab,
+      location,
+      depth: stack.pushed.length,
+      go: (path) => apply(pushPath(stackRef.current, path), true),
+      back: () => apply(popPath(stackRef.current)),
+      switchTab: (tab, path) => apply(switchTab(stackRef.current, tab, path)),
+      replace: (path) => apply(replacePath(stackRef.current, path)),
+    };
+  }, [stack, commit]);
+  const navRef = useRef(nav);
+  navRef.current = nav;
+
+  /* -------------------------------- launch ------------------------------- */
+
+  const { setRunningGame } = session;
+  const { state: launchState, launch, dismiss: dismissLaunch } = useConsoleLaunch(setRunningGame);
+
+  /* ------------------------------- the API ------------------------------- */
+
+  const api = useMemo<ConsoleApi>(
+    () => ({
+      nav,
+      session,
+      pad: { connected: pad.connected, family: padFamily, name: pad.name, scopeOptions: pad.scopeOptions },
+      cue,
+      toast: pushToast,
+      confirm: dialogs.confirm,
+      choose: dialogs.choose,
+      keyboard: dialogs.keyboard,
+      openPower: () => {
+        uiSound.play("openGroup");
+        setPowerOpen(true);
+      },
+      launch,
+      setBackdrop: backdropStore.set,
+      globalShortcut: (key: PadKey) => {
+        const current = navRef.current;
+        switch (key) {
+          case "lb":
+            return current.depth === 0 ? () => current.switchTab(stepTab(current.tab, -1)) : null;
+          case "rb":
+            return current.depth === 0 ? () => current.switchTab(stepTab(current.tab, 1)) : null;
+          case "y":
+            return current.location.surface === "search" ? null : () => current.go(consolePathFor("search"));
+          case "start":
+            return () => {
+              uiSound.play("openGroup");
+              setPowerOpen(true);
+            };
+          default:
+            return null;
+        }
+      },
+    }),
+    [nav, session, pad.connected, padFamily, pad.name, pad.scopeOptions, cue, pushToast, launch],
+  );
+
+  /* ----------------------------- window events ---------------------------- */
+
+  // Media keys on a remote or a keyboard drive the system volume.
+  const audioRef = useRef(audio);
+  audioRef.current = audio;
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const action = volumeKeyAction(event.key);
+      if (!action || !audioRef.current.supported) return;
+      event.preventDefault();
+      if (action === "toggleMute") audioRef.current.toggleMute();
+      else audioRef.current.step(action === "up" ? 1 : -1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // A resize (or a new UI scale) moves every rectangle: re-seat the tracks.
+  useEffect(() => {
+    const onResize = () => {
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement && rootRef.current?.contains(focused)) reveal(focused, true);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  useEffect(() => {
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && rootRef.current?.contains(focused)) reveal(focused, true);
+  }, [displayStyle]);
+
+  useEffect(() => () => backdropStore.set(null), []);
+
+  /* -------------------------------- render ------------------------------- */
+
+  const activeKey = topKey(stack);
+  const overlayUp = powerOpen || launchState !== null;
+  const hosts = mountedEntries(stack).map((item) => ({ item, active: item.key === activeKey }));
+
   return (
-    <div
-      ref={rootRef}
-      className="bp-root relative flex h-dvh flex-col overflow-hidden text-ink"
-      style={{ ...cssVarsFor(cabinet), ...consoleDisplay.style }}
-      {...consoleRoomAttributes(room)}
-    >
-      {((overlay && overlay !== "downloads") || pendingPower || launchPlate) && (
-        <ConsoleOverlayInputScope
-          onAction={onGamepad}
-          onKey={onConsoleKey}
-          options={consoleInputOptions}
-        />
-      )}
-      <div className="grain" aria-hidden="true" />
-      <Backdrop
-        wall={room.wall}
-        room={room.room}
-        title={selected?.title ?? ""}
-        artUrl={backdropArt}
-        mode={
-          // The sharp plates are the artwork wall's answer; a room that chose
-          // solid or gradient keeps its own canvas.
-          room.wall !== "artwork" || gameSurfaceTarget || level.kind === "app"
-            ? "wall"
-            : layout === "shelf"
-              ? "stage"
-              : "browse"
-        }
-      />
-
-      <StatusStrip
-        user={user}
-        online={online}
-        padBattery={padBattery?.level ?? null}
-        padCharging={padBattery?.charging ?? false}
-        refreshing={!isPending && isFetching}
-        unreadNotifications={unreadNotifications}
-        label={surfaceLabel}
-        onOpenNotifications={() => openOverlay("notifications")}
-        onOpenMenu={() => openOverlay("menu")}
-      />
-
-      {!online && (
-        <div
-          role="status"
-          data-bp-offline="true"
-          className="relative z-20 flex shrink-0 items-center gap-2 border-b border-line bg-surface py-1.5 text-bp-meta text-warn bp-pad-x"
-        >
-          <span className="bp-dot bg-warn" aria-hidden="true" />
-          <span className="truncate">
-            {installed.size > 0
-              ? t("Offline · {summary}", {
-                  summary: tn(
-                    installed.size,
-                    "1 installed game still plays",
-                    "{count} installed games still play",
-                  ),
-                })
-              : t("Offline · Connect to the server to download games.")}
-          </span>
+    <ConsoleProvider value={api}>
+      <div
+        ref={rootRef}
+        className="cx-root"
+        style={{ ...theme.style, ...displayStyle }}
+        {...theme.attributes}
+        data-cx-root="true"
+        data-cx-surface={nav.location.surface}
+        data-cx-input={lastInput}
+      >
+        <Backdrop enabled={theme.wall === "artwork"} />
+        <div className="cx-stage" inert={overlayUp || undefined}>
+          {hosts.map(({ item, active }) => {
+            const location = consoleLocationFor(item.path);
+            if (!location) return null;
+            return (
+              <ScreenActiveProvider key={item.key} value={active && !overlayUp}>
+                <div className="cx-screen-host" hidden={!active} data-cx-host={location.surface}>
+                  {renderScreen(location)}
+                </div>
+              </ScreenActiveProvider>
+            );
+          })}
         </div>
-      )}
-
-      <main className="relative z-10 flex min-h-0 flex-1 flex-col">
-        {/*
-          #220: two stacking layers, not a remount. The library stays mounted
-          under a system app, so a push slides the opaque app screen over it and
-          a pop reveals the same selection without rebuilding the covers. The
-          library is `inert` while an app owns the ring; the exiting app has
-          `pointer-events: none`, so the next press lands on the library at once.
-        */}
-        <div className="relative flex min-h-0 flex-1 flex-col">
-          <div
-            className="absolute inset-0 flex min-h-0 flex-col"
-            data-bp-screen="library"
-            aria-hidden={level.kind === "app" || Boolean(gameSurfaceTarget) ? true : undefined}
-            inert={level.kind === "app" || Boolean(gameSurfaceTarget) ? true : undefined}
-          >
-            <motion.div
-              key={layout}
-              className="flex min-h-0 flex-1 flex-col"
-              data-bp-layout={layout}
-              {...transitionOf("layout", { reduce: reduceMotion, instant: instantMotion })}
-              initial={
-                layoutSwitched
-                  ? transitionOf("layout", { reduce: reduceMotion, instant: instantMotion }).initial
-                  : false
-              }
-            >
-              {body}
-            </motion.div>
-          </div>
-          <AnimatePresence initial={false}>
-            {gameSurfaceTarget && level.kind === "library" && (
-              <motion.div
-                key={`game-${gameSurfaceTarget.id}`}
-                className="bp-app-screen absolute inset-0 z-10 flex min-h-0 flex-col"
-                data-bp-screen="game"
-                {...transitionOf("gameDetail", { reduce: reduceMotion, instant: instantMotion })}
-                {...exitOf("screenPop", { reduce: reduceMotion, instant: instantMotion })}
-              >
-                <ConsoleGameSurface
-                  game={gameSurfaceTarget}
-                  detail={detail.data}
-                  installed={installed.get(gameSurfaceTarget.id)}
-                  primaryLabel={
-                    installed.has(gameSurfaceTarget.id)
-                      ? t("Play")
-                      : installAction.intent === "open-downloads" || installAction.intent === "resume-install"
-                        ? t("Downloads")
-                        : isNative()
-                          ? t("Install")
-                          : t("Download")
-                  }
-                  primaryGlyph={
-                    installed.has(gameSurfaceTarget.id)
-                      ? "play"
-                      : installAction.intent === "open-downloads" || installAction.intent === "resume-install"
-                        ? "downloads"
-                        : "install"
-                  }
-                  onPrimary={confirm}
-                  onOpenProfiles={() => openOverlay("profiles")}
-                  onOpenFolder={
-                    installed.get(gameSurfaceTarget.id)?.installPath
-                      ? () => {
-                          const path = installed.get(gameSurfaceTarget.id)?.installPath;
-                          if (path) void installBridge.openPath(path);
-                        }
-                      : undefined
-                  }
-                  onBack={() => {
-                    emit("closeGroup");
-                    navigate(consolePathFor("library"), { replace: true });
-                    window.setTimeout(() => navRef.current.focusSelected(), 0);
-                  }}
-                  profile={activeProfile}
-                  padFamilyName={padFamilyLabel(padFamilyName)}
-                  online={online}
-                  originRect={gameOrigin}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
-          <AnimatePresence initial={false}>
-            {level.kind === "app" && (
-              <motion.div
-                key={level.id}
-                className="bp-app-screen absolute inset-0 z-10 flex min-h-0 flex-col"
-                data-bp-screen={level.id}
-                {...transitionOf("screenPush", { reduce: reduceMotion, instant: instantMotion })}
-                {...exitOf("screenPop", { reduce: reduceMotion, instant: instantMotion })}
-              >
-                {level.id === "settings" ? (
-                  <SettingsApp
-                    section={settingsSection}
-                    rows={settingsRows}
-                    active={appIndex}
-                    preview={
-                      settingsSection === "display" ? (
-                        <DisplayPreview
-                          uiScale={consoleDisplay.display.uiScale}
-                          underscan={consoleDisplay.display.underscan}
-                        />
-                      ) : undefined
-                    }
-                    about={
-                      settingsSection === "system" ? (
-                        <SettingsAbout
-                          version={__APP_VERSION__}
-                          serverLabel={serverLabel}
-                          accountName={user?.username ?? null}
-                          installDir={settings.desktop?.installDir ?? null}
-                          libraryDir={
-                            settings.desktop?.gamesDir ??
-                            settings.desktop?.downloadDir ??
-                            null
-                          }
-                          unavailable={t("Unavailable")}
-                        />
-                      ) : undefined
-                    }
-                    focused={!overlay && !pendingPower && !launchPlate}
-                    onSelectSection={selectSettingsSection}
-                    onHighlight={setAppIndex}
-                    onActivate={activateSetting}
-                  />
-                ) : (
-                  <PowerApp
-                    actions={power}
-                    active={appIndex}
-                    focused={!pendingPower && !launchPlate}
-                    onHighlight={setAppIndex}
-                    onChoose={choosePower}
-                  />
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </main>
-
-      {footerVisible && (
-        <Legend
-          layout={layout}
-          connected={gamepad.connected}
-          family={padFamilyName}
-          swapAB={swapAB}
-          context={footerContext}
-        />
-      )}
-
-      <ConsoleVolumeOsd osd={audio.osd} reduceMotion={Boolean(reduceMotion)} />
-
-      <ConsoleOverlays
-        overlay={overlay}
-        active={overlayIndex}
-        onHighlight={setOverlayIndex}
-        onChoose={chooseOverlay}
-        onClose={() => closeOverlay()}
-        layout={layout}
-        connected={gamepad.connected}
-        family={padFamilyName}
-        swapAB={Boolean(swapAB)}
-        reduceMotion={Boolean(reduceMotion)}
-        instant={instantMotion}
-        downloads={activeCount}
-        titleFor={titleFor}
-        emit={emit}
-        online={online}
-        notifications={notifications}
-        unreadNotifications={unreadNotifications}
-        notificationsLoading={notificationsQuery.isPending}
-        notificationsError={notificationsQuery.isError ? notificationsQuery.error : null}
-        onNotificationsRetry={() => void notificationsQuery.refetch()}
-        profileOptions={profileChoices}
-        selectedProfileId={selectedProfileId}
-        profile={padResolutionNow.profile}
-        pad={padSummary}
-        haptics={haptics}
-        strength={room.haptics}
-        searchInputRef={searchInputRef}
-        query={query}
-        onQuery={setQuery}
-        rows={rows}
-        searchActive={searchIndex}
-        onSearchHighlight={setSearchIndex}
-        collections={collections}
-        collectionsLoading={collectionsQuery.isPending}
-        collectionsError={collectionsQuery.isError ? collectionsQuery.error : null}
-        onCollectionsRetry={() => void collectionsQuery.refetch()}
-        runningTitle={runningGame?.title ?? null}
-      />
-      <ConsoleDialogs
-        layout={layout}
-        connected={gamepad.connected}
-        family={padFamilyName}
-        swapAB={Boolean(swapAB)}
-        reduceMotion={Boolean(reduceMotion)}
-        instant={instantMotion}
-        launchPlate={launchPlate}
-        onDismissPlate={dismissLaunchPlate}
-        pendingPower={pendingPower}
-        onConfirmPower={chooseConfirm}
-        onHighlightPower={(index) => setPendingPower((current) => (current ? { ...current, index } : current))}
-        onClosePower={() => setPendingPower(null)}
-        installModal={
-          installOpen && version && detail.data
-            ? { game: detail.data, version }
-            : null
-        }
-        onInstalled={() => {
-          setInstallOpen(false);
-          openOverlay("downloads");
-        }}
-        onCloseInstall={() => setInstallOpen(false)}
-        emit={emit}
-      />
-
-      {debug && <GamepadDebugPanel info={gamepad.debug} />}
-      {debugMotion && <MotionProbe transitions={transitions} />}
-    </div>
+        {powerOpen && <PowerMenu onClose={() => setPowerOpen(false)} />}
+        {launchState && <LaunchPlate state={launchState} onDismiss={dismissLaunch} />}
+        <DialogHost />
+        <ConsoleToasts />
+        <VolumeOsd osd={audio.osd} />
+        <Legend />
+      </div>
+      {/* The in-game overlay, when its gesture is made while the Console
+          itself has the focus. Over a game it is a window of its own; here it
+          is drawn in place, and without it the desktop app would count an
+          overlay as open that nothing drew. Outside the Console root so the
+          Console's own scale and `inert` do not apply to it. */}
+      <OverlayHost preview={false} />
+    </ConsoleProvider>
   );
 }

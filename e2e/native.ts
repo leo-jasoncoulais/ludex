@@ -50,6 +50,23 @@ export interface NativeBridgeOptions {
    * the plate by itself and would not exercise the back path.
    */
   holdLaunch?: boolean;
+  /**
+   * Install jobs the desktop already knows at boot, in list order. Missing
+   * fields take the values of a healthy download. Queued jobs get their
+   * `queuePosition` from their order here.
+   */
+  jobs?: NativeSeedJob[];
+}
+
+export interface NativeSeedJob {
+  jobId: string;
+  gameId: number;
+  phase: "queued" | "downloading" | "paused" | "done" | "error" | "cancelled";
+  bytesDone?: number;
+  bytesTotal?: number;
+  speedBps?: number;
+  message?: string | null;
+  lastError?: string | null;
 }
 
 export interface NativeBridge {
@@ -86,6 +103,13 @@ function installNativeBridgeScript(options: NativeBridgeOptions): void {
   let installed = (options.installed ?? []).slice();
   let jobs: Array<Record<string, unknown>> = [];
   let jobSeq = 0;
+  const FINISHED = ["done", "cancelled", "error", "interrupted"];
+  const findJob = (jobId: unknown) => jobs.find((job) => job.jobId === jobId);
+  /** Renumber the waiting queue after any change, the way the desktop does. */
+  const renumber = () => {
+    let position = 1;
+    for (const job of jobs) job.queuePosition = job.phase === "queued" ? position++ : null;
+  };
 
   const settings = {
     mode: "local",
@@ -157,6 +181,19 @@ function installNativeBridgeScript(options: NativeBridgeOptions): void {
     };
   };
 
+  jobs = (options.jobs ?? []).map((seed) => ({
+    ...makeJob({ gameId: seed.gameId }),
+    jobId: seed.jobId,
+    phase: seed.phase,
+    bytesDone: seed.bytesDone ?? (seed.phase === "done" ? 2_400_000 : seed.phase === "queued" ? 0 : 1_200_000),
+    bytesTotal: seed.bytesTotal ?? 2_400_000,
+    speedBps: seed.speedBps ?? 0,
+    message: seed.message ?? null,
+    lastError: seed.lastError ?? null,
+    resumable: true,
+  }));
+  renumber();
+
   // Async on purpose: `@tauri-apps/api/event` chains `.then()` on the returned
   // value in `listen()`, so a synchronous answer would break every listener.
   const invoke = async (command: string, args: Record<string, unknown> = {}): Promise<unknown> => {
@@ -184,16 +221,72 @@ function installNativeBridgeScript(options: NativeBridgeOptions): void {
         };
       case "overlay_status":
         return null;
+      case "app_lock_status":
+        // No app lock. The real command always answers; `null` here would
+        // leave the app on its boot screen, waiting for the lock state.
+        return { enabled: false, locked: false, biometricAvailable: false, biometricKind: null, idleMinutes: 15 };
       case "sleep_capability":
         return { available: true, backend: "e2e", reason: null };
       case "list_installed":
         return installedGames();
       case "list_install_jobs":
-        return jobs.slice();
+        // Copies, like real IPC: the app must never share objects with the
+        // bridge, or a later change here would be invisible to its diffing.
+        return jobs.map((job) => ({ ...job }));
       case "install_game": {
         const job = makeJob(args);
         jobs = [job, ...jobs];
-        return job;
+        return { ...job };
+      }
+      case "get_install_job": {
+        const job = findJob(args.jobId);
+        return job ? { ...job } : null;
+      }
+      case "pause_install": {
+        const job = findJob(args.jobId);
+        if (!job) throw new Error("no such install job");
+        job.phase = "paused";
+        job.speedBps = 0;
+        renumber();
+        return { ...job };
+      }
+      case "resume_install": {
+        const job = findJob(args.jobId);
+        if (!job) throw new Error("no such install job");
+        job.phase = "downloading";
+        renumber();
+        return { ...job };
+      }
+      case "cancel_install": {
+        // A cancelled install keeps no checkpoint: it is history, not a paused job.
+        const job = findJob(args.jobId);
+        if (job) {
+          job.phase = "cancelled";
+          job.resumable = false;
+          job.speedBps = 0;
+        }
+        renumber();
+        return null;
+      }
+      case "delete_install_job":
+        jobs = jobs.filter((job) => job.jobId !== args.jobId);
+        return null;
+      case "clear_finished_install_jobs": {
+        const before = jobs.length;
+        jobs = jobs.filter((job) => !FINISHED.includes(String(job.phase)));
+        return before - jobs.length;
+      }
+      case "reorder_install_job": {
+        // The waiting queue only: a running or finished job is refused.
+        const queue = jobs.filter((job) => job.phase === "queued");
+        const at = queue.findIndex((job) => job.jobId === args.jobId);
+        if (at < 0) throw new Error("only a waiting install can be moved");
+        const [moved] = queue.splice(at, 1);
+        const to = args.action === "top" ? 0 : args.action === "up" ? Math.max(0, at - 1) : Math.min(queue.length, at + 1);
+        queue.splice(to, 0, moved);
+        jobs = [...jobs.filter((job) => job.phase !== "queued" && !FINISHED.includes(String(job.phase))), ...queue, ...jobs.filter((job) => FINISHED.includes(String(job.phase)))];
+        renumber();
+        return queue.map((job) => ({ ...job }));
       }
       case "launch_game":
         // The native call has no abort. Holding it lets the plate speak its

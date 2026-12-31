@@ -79,12 +79,10 @@ const SHOTS = [
     alt: "The same library grid in the light theme, with warm paper surfaces" },
   { set: "readme", name: "game-page", route: "game", scheme: "dark", waitFor: "h1",
     alt: "Game page for HITMAN 3: cover, rating, size, versions, playtime, download and progress" },
-  { set: "readme", name: "console-stage", route: "/console", scheme: "dark", waitFor: "h1",
-    console: { room: "night", layout: "shelf" }, hold: 1600,
-    alt: "Console Stage: the selected game on a warm charcoal stage, one rail of five and a half covers, and the Search · Library · Downloads · Settings · Power band" },
-  { set: "readme", name: "console-wall", route: "/console", scheme: "dark", waitFor: "h1",
-    console: { room: "night", layout: "grid" }, hold: 1600,
-    alt: "Console Wall: the same library as a grid of covers under shelf chips, with the stage header keeping the primary action in reach" },
+  { set: "readme", name: "console-stage", route: "/console", scheme: "dark", waitFor: "h1", hold: 1600,
+    alt: "Console Home: the game under the focus ring fills the hero, above the Continue playing rail and the button legend" },
+  { set: "readme", name: "console-wall", route: "/console/library", scheme: "dark", waitFor: "h1", hold: 1600,
+    alt: "Console Library: the whole library as a grid of covers under its filter chips, with Search and Collections" },
   { set: "readme", name: "downloads", route: "/downloads", scheme: "dark", waitFor: "h1",
     alt: "Downloads queue: one active download with a real progress bar and speed, remaining jobs queued with positions" },
 
@@ -208,8 +206,7 @@ async function posterBuffer(browser) {
 
 /**
  * Seeds the same device state for every capture: a demo admin token, English,
- * dismissed onboarding and install prompt. The console appearance is written
- * after the first boot because the key is scoped by server id.
+ * dismissed onboarding and install prompt, and a Console past its first launch.
  */
 function seedScript() {
   localStorage.setItem("ludex.token", "mock.1.0");
@@ -217,39 +214,8 @@ function seedScript() {
   localStorage.setItem("ludex.pwa.installDismissedAt", String(Date.now()));
   localStorage.setItem("ludex.onboarding.gettingStartedDismissed", "1");
   sessionStorage.setItem("ludex.onboarding.skipped", "1");
-}
-
-/**
- * The Cabinet room is stored per server (#268); resolve the key the app reads
- * and write a v3 record with the composition the capture needs.
- */
-async function seedConsoleRoom(page, { room = "night", layout = "shelf" } = {}) {
-  await page.evaluate(
-    ({ room, layout }) => {
-      const servers = JSON.parse(localStorage.getItem("ludex.servers.v1") ?? "[]");
-      const active = localStorage.getItem("ludex.activeServer.v1");
-      const scoped = servers.find((server) => server.id === active);
-      const prefix = scoped ? `ludex.server.${scoped.id}.` : "";
-      localStorage.setItem(`${prefix}ludex.bigPicture.layout`, layout);
-      localStorage.setItem(
-        `${prefix}ludex.console.room`,
-        JSON.stringify({
-          v: 3,
-          room: {
-            room,
-            accent: "theme",
-            wall: "artwork",
-            corners: "soft",
-            density: "comfortable",
-            motion: "full",
-            sound: "reduced",
-            haptics: "standard",
-          },
-        }),
-      );
-    },
-    { room, layout },
-  );
+  // The Console's first-launch display step is not what a capture is about.
+  localStorage.setItem("ludex.console.firstRunDone", "1");
 }
 
 /** Waits for fonts, decoded images and a quiet network, then a short settle. */
@@ -423,12 +389,9 @@ try {
     await page.clock.setFixedTime(new Date("2026-11-16T10:24:00Z"));
     await page.addInitScript(seedScript);
 
-    // Boot once on the home route: the app registers its server profile here,
-    // which is what the console appearance key is scoped by.
+    // Boot once on the home route, so the target route below is a warm load.
     await page.goto(`${base}/#/`, { waitUntil: "domcontentloaded" });
     await settle(page, "main, h1", 300);
-
-    if (shot.console) await seedConsoleRoom(page, shot.console);
 
     const route = shot.route === "game" ? await resolveGameRoute(page, GAME_TITLE) : shot.route;
     // A distinct query string forces a real document load on the target route,
@@ -508,7 +471,6 @@ try {
     viewport: shot.viewport,
     dpr: shot.dpr,
     theme: shot.scheme ?? "dark",
-    consoleRoom: shot.console ?? null,
     locale: "en-US",
     bytes: shot.bytes,
     alt: shot.alt,
@@ -531,7 +493,7 @@ try {
       "Locale en-US, reduced motion, fixed clock at 2026-11-16T10:24:00Z.",
       "YouTube is blocked: trailer thumbnails are a neutral Ludex poster, the facade and play button are the real UI.",
       "Desktop images are 1920x1080 captures resized to 1600 px wide (PNG, adaptive 82 quality palette).",
-      "Console captures use the Night room and the Stage or Wall composition (#268); the 720p/1080p/4K + overscan set lives in docs/assets/screenshots/console/.",
+      "Console captures show Home and the Library (file names kept from the first Console); the 720p/1080p/4K + overscan set lives in docs/assets/screenshots/console/.",
       "Mobile images are 390x844 viewports at 2x, kept at 780 px wide (JPEG q82).",
     ],
     shots: manifestShots,

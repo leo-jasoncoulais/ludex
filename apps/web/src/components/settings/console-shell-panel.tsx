@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { t } from "@/lib/i18n";
-import { CONSOLE_ROOT } from "@/components/console/routes/surface";
+import { CONSOLE_ROOT } from "@/lib/console/routes";
 import { setConsoleShellEnabled, useConsoleShellFlag } from "@/lib/console-flag";
 import { Button } from "@/components/ui/controls";
 import { SettingsGroup, SettingsSwitchRow } from "@/components/settings/settings-section";

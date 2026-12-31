@@ -1,91 +1,182 @@
-# Console — delivered state (M2–M7)
+# Console mode (v2)
 
-The Console is the 10-foot `/console/*` shell in the same SPA as the desktop
-app. This page is the index; the per-surface detail lives in
-[BUILD-NOTES.md](BUILD-NOTES.md) and the measurements in
-[evidence.md](evidence.md), [PERFORMANCE.md](PERFORMANCE.md) and
-[NATIVE-CHECKLIST.md](NATIVE-CHECKLIST.md).
+The Console is Ludex at three metres: the `/console/*` shell of the same SPA
+as the desktop app, built to be driven with a gamepad alone on a TV, in the
+spirit of the PS5 home and Steam Big Picture. This page describes the second
+implementation, a from-scratch rewrite of the UI. It reuses the app's APIs,
+stores, data hooks, Tauri commands, auth and business logic unchanged; nothing
+of the first UI remains.
 
-**Status:** the redesign is delivered through M6 and hardened by M7. The
-remaining work is hardware validation ([NATIVE-CHECKLIST.md](NATIVE-CHECKLIST.md))
-and one tracked follow-up (QR on the pairing gate). The 2026-12 audit is
-closed with its per-finding status in [AUDIT-2026-12.md](AUDIT-2026-12.md).
+> The documents next to this one that describe milestones M0–M7, the 2026-12
+> audit and the `bp-*` stylesheet (`BUILD-NOTES.md`, `REDESIGN-SPEC.md`,
+> `AUDIT-2026-12.md`, `M0-REPORT.md`, `evidence.md`, `research/`, and
+> `../big-picture/`) are the history of the first implementation. They are
+> kept for the reasoning and the measurements; the code they point at is gone.
+> `WEBKITGTK.md`, `PERFORMANCE.md` and `NATIVE-CHECKLIST.md` still apply: they
+> are about the platform, not about one UI.
 
-## What ships
+## Where things live
 
-- **One shell, one input owner.** `ConsoleApp` (lazy route, outside the desktop
-  `Gate`) mounts `ConsoleShell`; one `InputProvider` stack owns pad/keyboard
-  dispatch, the gates included. No desktop toasts, dialogs or sidebars can
-  paint inside `/console`.
-- **One focus ring.** `data-focused` is written from React state; every
-  surface, sheet and gate draws the same ring and drops it when a layer above
-  takes focus. The ring is always revealed inside the legend (audit #1).
-- **System menu, not a nav bar.** Home · Library · Settings · Search ·
-  Downloads · Notifications · Collections · Diagnostics · Power, plus the
-  running game on top. Usage-frequency order (M5.1): Library in 3 presses,
-  Settings in 4; both budgets asserted.
-- **Home:** a Stage rail of portrait tiles on one `translate3d` track, a hero
-  whose primary action is derived from install state, seam tabs, a two-layer
-  backdrop (140 ms debounce, 280 ms fade). Wall and List are the other two
-  compositions.
-- **Library:** a grid of the same Tile, sort/filter/options sheets (keyboard
-  X/Y/C, pad X/Y on the grid only), pages with LB/RB. The game page opens with
-  a FLIP from the pressed tile and B restores the exact tile.
-- **Game page:** hero, one primary pill, two round secondaries (Controller,
-  Details), two tabs below the fold (Overview, Your data), details on pad Y.
-  B is the only back.
-- **Settings:** 440u rail + 1000u pane, eight sections, values next to labels.
-  Display has UI scale and safe area with a live preview; System owns About
-  (the only version/server/paths in the console) and the persisted Graphics
-  rendering choice (Auto / Compatible, read before the window exists).
-- **Downloads and notifications:** Active/Queue/History, one `scaleX` bar per
-  task, honest phases and MB/s; one notification list with unread dots,
-  two-line titles and relative-under-a-week / absolute-after time.
-- **First run:** the signed-out gate defaults to 6-character device pairing
-  (approved at `#/pair` on another device, redeemed through the existing
-  desktop-handoff claim + OIDC exchange), with the shared on-screen keyboard
-  one press away. One Display step precedes Home. The empty library offers
-  Scan / Install the desktop app / Change account.
+```
+apps/web/src/
+  components/console/
+    console-app.tsx      lazy /console/* entry: gates, then the shell
+    core/                no React UI: focus graph, geometry, pad vocabulary,
+                         screen stack, dialogs store, legend store, keyboard model
+    ui/                  the kit: FocusScope/Screen/Overlay/Focusable/Scroller,
+                         controls, tiles and rails, dialogs, toasts, glyphs
+    shell/               the frame: shell + screen stack, top bar, backdrop,
+                         launch plate, power menu, gates, native event wiring
+    screens/             one file per screen (+ a folder for its parts)
+    data/                pure view models next to their unit tests
+  lib/console/           logic shared with desktop settings (routes, display,
+                         controller prefs, room, audio, session, power)
+  lib/input/             the one gamepad loop and input-scope stack (shared)
+  styles/console.css     the design system; console-<family>.css per screen family
+```
 
-## Budgets and gates
+The entry is mounted by `app.tsx` outside the desktop `Gate`, so the Console
+owns its boot and sign-in screens. Providers stay global (QueryClient, Auth,
+Settings, Preferences, Downloads, I18n, Toasts, one `InputProvider`).
 
-| Gate | Where |
-|---|---|
-| Ring fully inside the 5 % band at 720p and 1080p, above the legend | `12-console-shell`, `13-console-stage`, `14-console-library-game`, `15-console-settings` |
-| Press budgets: Library 3, Settings 4, library→filter ≤2, game→primary ≤1 | `13`, `14`, `15`, `16` |
-| Type floor: 24u at 1080p / 17.28px at 720p on surfaces, 24 px absolute on gate controls, aria-hidden included | `08-console-antislop` |
-| Motion: running transform/opacity on the named surfaces; `motion=off` silent | `11-motion`, `13`, `14` |
-| One bar per download task, `scaleX`, no determinate 0 %/100 % lies | `15-console-settings` |
-| Visual baselines: 13 views × 720p/1080p/4K + 5 % overscan crop, compared in PRs | `Console visual gate` job (`console-screenshots.mjs --gate`) |
+## Screens
 
-The TV performance probe stays opt-in (`LUDEX_E2E_PERF=1`); its software
-reference and procedure are in [PERFORMANCE.md](PERFORMANCE.md).
-
-## Wave → milestone
-
-| Spec wave | Milestone | Merge |
+| Route | Screen | Notes |
 |---|---|---|
-| Wave 1 — shell | M2 | `69de6b2` |
-| Wave 2 — Home + Library | M3 / M4 | `4dfa5fd` / `2e74c13` |
-| Wave 3 — Game page | M4 | `2e74c13` |
-| Wave 4 — Settings + Downloads | M5 | `b927c75` |
-| Wave 5 — first run | M6 | `a4a6216` |
-| Visual gate + docs + module cut | M7 | this branch |
+| `/console` | Home | Rails: Continue playing, Installed, Favourites, Updates available, Ready to install. The wall and the hero follow the ring; A plays an installed game in one press, X opens its page. |
+| `/console/library` | Library | The whole library in a windowed grid; filters, sort, collections, search. |
+| `/console/search` | Search | Gamepad keyboard and live results. |
+| `/console/collections`, `/console/collections/:id` | Collections | |
+| `/console/game/:id` | Game page | Play / Resume / Install / Update / Uninstall, info, saves and data, game options, controller profile, properties. |
+| `/console/downloads` | Downloads | Active, queue, history; pause, resume, cancel, retry, reorder. |
+| `/console/notifications` | Notifications and activity | |
+| `/console/settings[/section]` | Settings | `general`, `display`, `audio`, `controllers`, `library`, `home`, `downloads`, `system`. |
+| `/console/power` | Power menu | Opens the menu over Home: exit Console mode, sign out, sleep, restart, quit. Start opens it anywhere. |
+| (gates) | Boot, no server, setup pending, offline, pairing code, account sign-in, first-launch display step | Before the shell; same ring, legend and on-screen keyboard. |
 
-The wave plan and design rationale remain in
-[REDESIGN-SPEC.md](REDESIGN-SPEC.md); the research corpus under `research/` is
-historical and no longer the source of truth.
+`/bigpicture/*` still redirects to the matching `/console/*` path.
 
-## Documents
+## Navigation model
 
-| Document | What it is |
-|---|---|
-| [BUILD-NOTES.md](BUILD-NOTES.md) | Deviations, fixes and why, milestone by milestone |
-| [REDESIGN-SPEC.md](REDESIGN-SPEC.md) | The design of record (delivered M2–M6) |
-| [AUDIT-2026-12.md](AUDIT-2026-12.md) | The independent audit, archived with per-finding status |
-| [evidence.md](evidence.md) | Safe-area, press-budget and anti-slop evidence |
-| [E2E.md](E2E.md) | The browser harness, the native bridge, how to add a spec |
-| [PERFORMANCE.md](PERFORMANCE.md) | TV boot, rail frames, long tasks, heap, the opt-in probe |
-| [WEBKITGTK.md](WEBKITGTK.md) | Engine spike (software compositor, no hardware verdict) |
-| [NATIVE-CHECKLIST.md](NATIVE-CHECKLIST.md) | The real Windows + Sunshine measurement |
-| [../CONSOLE-SESSION.md](../CONSOLE-SESSION.md) | The Wayland session, autologin, backups, rollback |
+**One input owner.** `lib/input/input-provider.tsx` runs the only gamepad
+polling loop and keeps a stack of input scopes; the last enabled scope gets
+every action and key. A Console surface is a `FocusScope` (`ui/scope.tsx`):
+a `Screen`, an `Overlay`, or a gate.
+
+**Real DOM focus, spatial moves.** Anything pressable is a `Focusable`, which
+renders `data-cx-focus`. A direction picks the next element by geometry
+(`core/spatial.ts`: candidates overlapping the ring on the cross axis win,
+then the nearest; no wrap-around) and gives it real DOM focus, which is what
+draws the ring. Containers shape the graph with attributes:
+
+- `data-cx-group` re-enters on the child that last had the ring;
+- `data-cx-contain="x|y|both"` stops the ring from leaving on that axis;
+- `data-cx-entry` / `data-cx-autofocus` name the preferred child;
+- `data-cx-snap` scrolls a whole block into view, not just the focused child.
+
+A control can claim directions first (`onMove`: steppers, sliders).
+
+**Scrolling is a transform.** `Scroller` renders a track moved with
+`translate3d`; `core/focus.ts#reveal` walks every enclosing track when the
+ring moves. There is no native scrolling and no `scrollTop` anywhere.
+
+**B returns exactly where you were.** The shell keeps a stack of screens alive
+(`core/stack.ts`): the five tabs stay mounted once visited, pushed screens sit
+on top. Going back unhides the previous screen with its focus, scroll offset
+and filters intact, because it was never unmounted. A scope takes the ring
+when it becomes the input owner and remembers its last focused element, so
+closing a dialog or the keyboard puts the ring back on the control that opened
+it. Every in-Console navigation replaces the URL (`#/console/...`), so the
+browser history never fights the pad.
+
+**Buttons.**
+
+| Pad | Keyboard | Does |
+|---|---|---|
+| D-pad / left stick (with repeat) | Arrows | Move the ring |
+| A | Enter, Space | Press |
+| B | Esc, Backspace | Back / close |
+| X, Y | X, Y | Contextual shortcut; Y is Search unless a screen claims it |
+| LB / RB | Q / E | Previous / next tab on tab screens; a pushed screen may use them |
+| LT / RT | PageUp / PageDown | Page jump where the screen has one (Library grid, download queue); anywhere else they act as LB / RB, so a trigger is never dead |
+| Start / Guide | Tab, F1 | Power menu |
+
+The legend at the bottom is not written by hand: each scope publishes its
+confirm label, back label and labelled shortcuts (`core/legend.ts`), and the
+legend shows the scope that owns the pad, with the glyphs of the controller in
+the player's hands (Xbox, DualSense, Switch, numbered, or keyboard keys).
+
+**Text entry** always goes through the on-screen keyboard
+(`useConsole().keyboard(...)`, `core/osk.ts`): X deletes, Y is space, LB
+shifts, RB switches to symbols, Start submits, B cancels. A physical keyboard
+types straight into it. There is no `<input>` in the Console; a test enforces
+it.
+
+**Dialogs** are promises (`confirm`, `choose`, `keyboard`) backed by a module
+store, so gates can use them before the shell exists. A confirm opens on
+Cancel. Overlays never set `aria-modal` (the pad loop stands down for
+`aria-modal` dialogs, which belong to the desktop).
+
+## Design system
+
+`styles/console.css` is written under four rules, each pinned by
+`styles/console-style.test.ts`:
+
+1. **One unit.** `--u` is one pixel of a 1920×1080 frame
+   (`min(100vw / 1920, 100vh / 1080) × UI scale`). Everything is sized in it,
+   so 720p, 1080p and 4K show the same composition.
+2. **Readable at 3 m.** Meta 24u, body 28u, lead 32u, title 40u, page title
+   56u, hero 88u. Nothing below 20u.
+3. **Safe area.** The band the TV is trusted to show is 5, 7 or 9 % in from
+   each edge (`--cx-band-x` / `--cx-band-y`). `--safe-x` / `--safe-y` inset
+   every screen; sideways content starts 20 units inside the band, so a
+   focused tile that grows 8 % under its ring, and its caption, stay in the
+   band. Rails bleed to the glass and keep their first tile on the margin.
+   The first-launch step shows corner marks on the exact edge of the band.
+4. **Compositor-only motion.** Only `transform` and `opacity` transition or
+   animate. No `backdrop-filter`, no blur, no animated shadow: the focus glow
+   is a static shadow on a pseudo-element whose opacity fades. This is what
+   holds 60 fps on WebKitGTK (Wayland + NVIDIA) and WebView2.
+
+Focus is a 4u ring with a glow, a scale, and an inverse fill on controls. The
+wall is two stacked artwork layers that crossfade, under two static gradients;
+`--cx-wall-opacity` and `--cx-wall-veil` bound how much artwork can reach a
+word, and `theme/console-contrast.test.ts` holds the hero copy to 7:1 over the
+worst artwork in every room and theme.
+
+Colours are theme tokens only. The player's theme is re-cut for the room the
+screen sits in (`theme/console-room.ts`: night, projector, daylight, arcade),
+and the same desktop panels that edited the Console look still do.
+
+## Writing a screen
+
+```tsx
+export function ExampleScreen() {
+  const { nav, confirm, toast } = useConsole();
+  return (
+    <Screen id="example" aria-label={t("Example")} shortcuts={{ x: { label: t("Refresh"), run: refresh } }}>
+      <TopBar /> {/* tab screens only */}
+      <div className="cx-page">
+        <Scroller axis="y" className="cx-column">
+          <Row label={t("Open")} kind="nav" autoFocus onPress={() => nav.go(consolePathFor("game", { gameId: 1 }))} />
+        </Scroller>
+      </div>
+    </Screen>
+  );
+}
+```
+
+Then add it to `lib/console/routes.ts` and `screens/index.tsx`. Keep logic in
+`data/*.ts` with a unit test; keep the screen to layout and wiring. A disabled
+action stays focusable and says why (`disabled` + `reason`).
+
+## Tests
+
+- `pnpm --filter @ludex/web test`: geometry, stack, pad vocabulary, keyboard
+  model, kit behaviour in jsdom (`ui/scope.test.tsx`), gates
+  (`console-app.test.tsx`), per-screen view models (`data/*.test.ts`), the
+  stylesheet contract and contrast bounds.
+- `e2e/tests/*console*`: the real UI in Chromium with a fake gamepad.
+- `node e2e/console-screenshots.mjs`: captures every screen from the demo
+  build (`VITE_USE_MOCKS=true`) at 720p, 1080p and 4K; `--gate` compares them
+  with the baselines in `docs/assets/screenshots/console/`.

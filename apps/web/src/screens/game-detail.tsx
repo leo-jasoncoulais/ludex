@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { motion } from "motion/react";
-import { reveal } from "@/components/console/entrance";
+import { reveal } from "@/lib/motion-tokens";
 import { useMotionPreference } from "@/lib/use-motion-preference";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import { api, assetUrl, USING_MOCKS } from "@/lib/api";
 import { useDocumentTitle } from "@/lib/document-title";
-import { usePadBack } from "@/components/console/input/use-pad-back";
+import { usePadBack } from "@/lib/input/use-pad-back";
 import { ApiError, errorMessage } from "@/lib/http";
 import { parseServerGameId } from "@/lib/game-route";
 import {

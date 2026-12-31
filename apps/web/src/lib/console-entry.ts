@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { isNative, native } from "@/lib/native";
 import { useConsoleShellFlag } from "@/lib/console-flag";
-import { CONSOLE_ROOT } from "@/components/console/routes/surface";
+import { CONSOLE_ROOT } from "@/lib/console/routes";
 
 /**
  * Which shell the device opens on `/` (#267).

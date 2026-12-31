@@ -1,0 +1,406 @@
+/* Console: library screens. Theme tokens only; transitions on transform and opacity only. */
+
+/* --------------------------------- library -------------------------------- */
+
+/* Carries the focus listener of the screen without being a box. */
+.cx-lib-frame {
+  display: contents;
+}
+
+/* The heading, the filters and the wall share one track: the heading leaves
+   the screen as the ring goes down, and the wall gets the whole height. */
+.cx-scroller.cx-lib-scroller {
+  scroll-padding-block: calc(var(--u) * 48) calc(var(--u) * 32);
+}
+.cx-lib-scroller > .cx-track {
+  padding-block: 0 calc(var(--u) * 40);
+}
+.cx-lib-sheet {
+  padding-inline: var(--safe-x);
+}
+
+.cx-lib-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--u) * 32);
+  padding-block: calc(var(--u) * 20) calc(var(--u) * 24);
+}
+.cx-lib-heading {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 24);
+  min-width: 0;
+}
+.cx-lib-heading > .cx-page-title {
+  flex: none;
+}
+.cx-lib-heading > .cx-page-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cx-lib-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 24);
+  padding-bottom: calc(var(--u) * 36);
+}
+.cx-lib-filters .cx-chips {
+  flex-wrap: nowrap;
+}
+.cx-lib-pickers {
+  flex: none;
+}
+.cx-lib-pickers > .cx-chip {
+  max-width: calc(var(--u) * 360);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cx-lib-empty {
+  display: flex;
+  min-height: calc(var(--u) * 520);
+}
+.cx-lib-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 24);
+  padding-block: calc(var(--u) * 8) calc(var(--u) * 40);
+}
+
+/* "Filter & sort": section titles stay on screen above their first row. */
+.cx-scroller.cx-lib-filter-list {
+  scroll-padding-block: calc(var(--u) * 72) calc(var(--u) * 32);
+}
+.cx-lib-filter-list .cx-section:last-child {
+  padding-bottom: 0;
+}
+/* Keeps the counts in one column whether or not the row is ticked. */
+.cx-lib-mark-gap {
+  flex: none;
+  width: 1.15em;
+}
+
+/* ------------------------------- poster grid ------------------------------ */
+
+/* Windowed: the grid is as tall as every row, the rows in the DOM are placed
+   by `top`. Geometry (gap, room for the focused title) mirrors game-grid.tsx. */
+.cx-grid {
+  position: relative;
+  column-gap: calc(var(--u) * 24);
+}
+.cx-grid-row {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: grid;
+  align-items: start;
+  column-gap: calc(var(--u) * 24);
+}
+.cx-grid .cx-tile {
+  width: auto;
+  min-width: 0;
+}
+/* A wall of sequels needs the whole name: the title under the focused poster
+   is wider than the poster and may take two lines. In the last columns it
+   grows towards the left instead, so it never leaves the safe area. */
+.cx-grid .cx-tile-copy {
+  right: calc(var(--u) * -110);
+}
+.cx-grid .cx-grid-tile-end .cx-tile-copy {
+  right: 0;
+  left: calc(var(--u) * -110);
+  text-align: right;
+}
+.cx-grid .cx-tile-title {
+  display: -webkit-box;
+  line-height: 1.25;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.cx-grid-tile-marked .cx-tile-art {
+  outline: calc(var(--u) * 4) solid var(--signal);
+  outline-offset: calc(var(--u) * -4);
+}
+
+/* --------------------------------- search --------------------------------- */
+
+.cx-search {
+  display: flex;
+  flex: 1 1 0;
+  gap: calc(var(--u) * 72);
+  min-height: 0;
+  padding: calc(var(--u) * 12) var(--safe-x) 0;
+}
+
+/* The keys: always there, never scrolled. */
+.cx-search-pad {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: calc(var(--u) * 24);
+  width: calc(var(--u) * 560);
+}
+.cx-search-field {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 16);
+  width: 100%;
+  height: calc(var(--u) * 88);
+  padding-inline: calc(var(--u) * 24);
+  background: var(--bg-deep);
+  color: var(--ink);
+  font-size: var(--cx-lead);
+  font-weight: 600;
+}
+.cx-search-field:focus {
+  background: var(--ink);
+  color: var(--bg);
+}
+.cx-search-field-icon {
+  opacity: 0.6;
+}
+.cx-search-field-more {
+  opacity: 0.45;
+}
+.cx-search-value {
+  min-width: 0;
+  overflow: hidden;
+  white-space: pre;
+  /* A long query keeps its end (where the caret is) in view. */
+  direction: rtl;
+  unicode-bidi: plaintext;
+  text-align: left;
+}
+.cx-search-field[data-empty="true"] .cx-search-value {
+  opacity: 0.55;
+}
+.cx-search-field .cx-osk-caret {
+  height: calc(var(--u) * 44);
+}
+.cx-search-field[data-empty="true"] .cx-osk-caret {
+  order: -1;
+  margin-right: 0;
+}
+.cx-search-field[data-empty="true"] .cx-search-field-icon {
+  order: -2;
+}
+.cx-search-field[data-empty="true"] .cx-search-value {
+  margin-right: auto;
+}
+
+.cx-search-keys {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 10);
+}
+.cx-search-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: calc(var(--u) * 10);
+}
+.cx-search-clear {
+  font-size: var(--cx-meta);
+  font-weight: 700;
+}
+
+/* The results: their own track, bleeding to the right edge of the glass. */
+.cx-search-results {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.cx-search-results > .cx-empty {
+  padding-inline: 0;
+}
+.cx-scroller.cx-search-scroller {
+  margin-inline: calc(var(--u) * -32) calc(var(--safe-x) * -1);
+  scroll-padding-block: calc(var(--u) * 48) calc(var(--u) * 32);
+}
+.cx-search-scroller > .cx-track {
+  gap: calc(var(--u) * 8);
+  padding-block: 0 calc(var(--u) * 40);
+  padding-inline: calc(var(--u) * 32) var(--safe-x);
+}
+.cx-search-scroller .cx-section {
+  padding-top: calc(var(--u) * 18);
+}
+.cx-search-count {
+  display: flex;
+  align-items: flex-end;
+  height: calc(var(--u) * 59);
+  margin-bottom: calc(var(--u) * 24);
+  padding-bottom: calc(var(--u) * 8);
+  color: var(--ink-2);
+  font-size: var(--cx-meta);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.cx-search-sheet {
+  transition: opacity var(--cx-fast) linear;
+}
+.cx-search-sheet[data-stale="true"] {
+  opacity: 0.5;
+}
+.cx-search-forget {
+  background: none;
+  color: var(--ink-2);
+}
+
+/* ------------------------------- collections ------------------------------ */
+
+.cx-coll-top {
+  flex: none;
+  padding-inline: var(--safe-x);
+}
+/* Room above a shelf for the name of its group. */
+.cx-scroller.cx-coll-scroller {
+  scroll-padding-block: calc(var(--u) * 68) calc(var(--u) * 40);
+}
+.cx-coll-scroller > .cx-track {
+  padding-block: calc(var(--u) * 12) calc(var(--u) * 40);
+  padding-inline: var(--safe-x);
+}
+.cx-coll-group {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 20);
+  padding-bottom: calc(var(--u) * 48);
+}
+.cx-coll-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--u) * 32);
+}
+
+/* A shelf: its first covers standing side by side, its name underneath. */
+.cx-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 20);
+  min-width: 0;
+  padding: calc(var(--u) * 20);
+  border-radius: var(--cx-radius-lg);
+  background: var(--cx-fill);
+  color: var(--ink);
+  transition: transform var(--cx-move) var(--cx-ease);
+}
+.cx-shelf::after {
+  border-radius: calc(var(--cx-radius-lg) + var(--u) * 7);
+}
+.cx-shelf:focus {
+  background: var(--ink);
+  color: var(--bg);
+  transform: scale(1.03);
+}
+.cx-shelf-covers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--u) * 10);
+}
+.cx-shelf-cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: calc(var(--cx-radius) * 0.7);
+  background: var(--bg-deep);
+}
+.cx-shelf-cover[data-empty="true"] {
+  background: color-mix(in oklab, currentColor 10%, transparent);
+}
+.cx-shelf-plate {
+  position: absolute;
+  inset: 0;
+}
+.cx-shelf-copy {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 4);
+  min-width: 0;
+  padding-inline: calc(var(--u) * 4);
+}
+.cx-shelf-name {
+  overflow: hidden;
+  font-size: var(--cx-lead);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cx-shelf-meta {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 10);
+  overflow: hidden;
+  font-size: var(--cx-meta);
+  font-weight: 600;
+  opacity: 0.7;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* One shelf: the heading leads the same track as its wall. */
+.cx-coll-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--u) * 14);
+  padding-block: calc(var(--u) * 20) calc(var(--u) * 40);
+}
+.cx-coll-title {
+  display: -webkit-box;
+  max-width: 28ch;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.cx-coll-description {
+  display: -webkit-box;
+  max-width: 70ch;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--cx-body);
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.cx-coll-rules {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 16);
+  max-width: 100%;
+  color: var(--ink-2);
+  font-size: var(--cx-meta);
+  font-weight: 600;
+}
+.cx-coll-rules > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cx-coll-actions {
+  display: flex;
+  gap: calc(var(--u) * 16);
+  margin-top: calc(var(--u) * 14);
+}
+
+/* The "Add games" picker covers the shelf it fills. */
+.cx-overlay-full .cx-overlay-panel.cx-picker {
+  padding-inline: 0;
+  background: var(--bg);
+}
+/* No filter strip here: the heading keeps its distance from the first ring. */
+.cx-picker .cx-lib-head {
+  padding-bottom: calc(var(--u) * 44);
+}

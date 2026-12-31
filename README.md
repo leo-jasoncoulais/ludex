@@ -71,12 +71,12 @@
   </tr>
   <tr>
     <td width="50%">
-      <img src="docs/assets/screenshots/console/stage-1080.png" alt="Console 2.0 Stage view in 1080p: featured game backdrop, cover rail and controller prompts">
-      <p><strong>Console 2.0 — Stage (opt-in flag).</strong> Gamepad- and TV-remote-first 10-foot shell with Stage, Wall and List views. Enabled per device via the <code>console_v2</code> flag (default <strong>off</strong>) and publishable in Sunshine as a single app.</p>
+      <img src="docs/assets/screenshots/console/home-1080.png" alt="Console Home in 1080p: the game under the focus ring fills the hero, above the Continue playing rail and the controller legend">
+      <p><strong>Console mode — Home (opt-in flag).</strong> Gamepad- and TV-remote-first 10-foot interface: Home, Library, game pages, Downloads, Notifications and Settings without a keyboard or a mouse. Enabled per device via the <code>console_v2</code> flag (default <strong>off</strong>) and publishable in Sunshine as a single app.</p>
     </td>
     <td width="50%">
-      <img src="docs/assets/screenshots/console/wall-1080.png" alt="Console 2.0 Wall view in 1080p: full-bleed cover wall under shelf filter chips">
-      <p><strong>Console 2.0 — Wall.</strong> Full library cover wall under shelf chips with 720p/1080p/4K overscan-safe layouts and unified design tokens.</p>
+      <img src="docs/assets/screenshots/console/library-1080.png" alt="Console Library in 1080p: the cover grid under its filter chips, with Search and Collections">
+      <p><strong>Console mode — Library.</strong> The whole library as a cover grid with filters, sorts, search on a gamepad keyboard and collections, in 720p/1080p/4K overscan-safe layouts.</p>
     </td>
   </tr>
   <tr>
@@ -175,7 +175,7 @@ Full details and tuning live in [`docs/DOWNLOADS.md`](docs/DOWNLOADS.md).
 | Linux gaming | Shipped | Proton/GE-Proton/UMU/Wine, Gamescope, ProtonDB badge, compatibility rules, portable `run.sh`/`install.sh` bundles |
 | Cloud saves | Shipped | Manual browser snapshots + automatic desktop post-session sync (Ludusavi discovery) |
 | Remote installs (mobile PWA) | Shipped | Queue installs from a phone to online desktop devices on the same account |
-| Console 2.0 (10-foot TV UI) | Behind flag | Stage/Wall/List views gated by device-local `console_v2` flag (default **off**) |
+| Console mode (10-foot TV UI) | Behind flag | Home, Library, game pages, Downloads, Notifications and Settings on a gamepad, gated by the device-local `console_v2` flag (default **off**) |
 | Server backends | Shipped | SQLite default, PostgreSQL optional; local disk default, S3-compatible storage optional |
 | Security & integrations | Shipped | Argon2id, TOTP 2FA, OIDC SSO, API keys, signed webhooks, VirusTotal scanning, audit log |
 
