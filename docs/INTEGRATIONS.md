@@ -346,6 +346,19 @@ node examples/metadata-provider/server.mjs --port 8787
 See `examples/metadata-provider/README.md` for the fixture format and a mapping
 example.
 
+## Owned libraries (Steam and Epic)
+
+Settings → Integrations lists the games an account owns, installed or not.
+The list is private to the account.
+
+- **Steam:** enter a SteamID64 or profile URL. Set `LUDEX_STEAM_API_KEY`, or
+  enter a key in the form (used once, never stored). The profile's "Game details"
+  must be public for keys that do not belong to that account.
+- **Epic Games:** Epic has no public library API. Upload Heroic's
+  `legendary_library.json` or the output of `legendary list --json`.
+
+Each sync replaces the previous list for that store.
+
 ## Desktop integrations
 
 Everything in this section runs on the machine that installed the games, inside

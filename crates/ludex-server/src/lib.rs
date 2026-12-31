@@ -64,6 +64,7 @@ pub mod mounts;
 pub mod observability;
 pub mod oidc;
 pub mod openapi;
+mod owned_stores;
 pub mod paths;
 pub mod providers;
 pub mod remote_installs;
