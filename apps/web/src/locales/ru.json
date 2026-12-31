@@ -4758,5 +4758,20 @@
   "Unlock with biometrics": "Разблокировать по биометрии",
   "Unlock with Touch ID": "Разблокировать с помощью Touch ID",
   "Update PIN": "Обновить PIN",
-  "Use 4 to 8 digits.": "Используйте от 4 до 8 цифр."
+  "Use 4 to 8 digits.": "Используйте от 4 до 8 цифр.",
+  "{source}: synced {when}": "{source}: синхронизировано {when}",
+  "API key (optional)": "Ключ API (необязательно)",
+  "Choose Heroic’s legendary_library.json, or the output of “legendary list --json”.": "Выберите legendary_library.json из Heroic или вывод команды «legendary list --json».",
+  "Epic library file": "Файл библиотеки Epic",
+  "Epic library imported": "Библиотека Epic импортирована",
+  "Get a key at steamcommunity.com/dev/apikey. It is used once and not saved. “Game details” must be public.": "Получите ключ на steamcommunity.com/dev/apikey. Он используется один раз и не сохраняется. «Доступ к игровой информации» должен быть открыт.",
+  "List every game you own on these stores, installed or not. Only your account sees this list.": "Все игры, купленные в этих магазинах, установленные и нет. Список виден только вашей учётной записи.",
+  "Open": "Открыть",
+  "Search owned games": "Поиск по своим играм",
+  "Steam and Epic libraries": "Библиотеки Steam и Epic",
+  "Steam library synced": "Библиотека Steam синхронизирована",
+  "Steam Web API key": "Ключ Steam Web API",
+  "SteamID64 or profile URL": "SteamID64 или ссылка на профиль",
+  "Sync Steam": "Синхронизировать Steam",
+  "This file is not valid JSON.": "Этот файл не является корректным JSON."
 }

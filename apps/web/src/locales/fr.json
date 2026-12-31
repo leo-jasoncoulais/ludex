@@ -5003,5 +5003,20 @@
   "Unlock with biometrics": "Déverrouiller avec la biométrie",
   "Unlock with Touch ID": "Déverrouiller avec Touch ID",
   "Update PIN": "Mettre à jour le PIN",
-  "Use 4 to 8 digits.": "Utilisez 4 à 8 chiffres."
+  "Use 4 to 8 digits.": "Utilisez 4 à 8 chiffres.",
+  "{source}: synced {when}": "{source} : synchronisé {when}",
+  "API key (optional)": "Clé API (facultative)",
+  "Choose Heroic’s legendary_library.json, or the output of “legendary list --json”.": "Choisissez le fichier legendary_library.json de Heroic, ou la sortie de « legendary list --json ».",
+  "Epic library file": "Fichier de bibliothèque Epic",
+  "Epic library imported": "Bibliothèque Epic importée",
+  "Get a key at steamcommunity.com/dev/apikey. It is used once and not saved. “Game details” must be public.": "Obtenez une clé sur steamcommunity.com/dev/apikey. Elle est utilisée une fois et n’est pas enregistrée. Les « détails des jeux » doivent être publics.",
+  "List every game you own on these stores, installed or not. Only your account sees this list.": "Liste tous les jeux que vous possédez sur ces boutiques, installés ou non. Seul votre compte voit cette liste.",
+  "Open": "Ouvrir",
+  "Search owned games": "Rechercher dans les jeux possédés",
+  "Steam and Epic libraries": "Bibliothèques Steam et Epic",
+  "Steam library synced": "Bibliothèque Steam synchronisée",
+  "Steam Web API key": "Clé d’API Web Steam",
+  "SteamID64 or profile URL": "SteamID64 ou URL du profil",
+  "Sync Steam": "Synchroniser Steam",
+  "This file is not valid JSON.": "Ce fichier n’est pas un JSON valide."
 }

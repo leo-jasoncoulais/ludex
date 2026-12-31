@@ -15,6 +15,7 @@ import { HostPreflightPanel } from "@/components/settings/host-preflight-panel";
 import { InstalledPanel } from "@/components/settings/installed-games";
 import { KeepAwakeStatus } from "@/components/settings/keep-awake-panel";
 import { LauncherImportPanel } from "@/components/settings/launcher-import";
+import { OwnedLibraryPanel } from "@/components/settings/owned-library";
 import { LocationsPanel } from "@/components/settings/locations-panel";
 import { PresenceStatus } from "@/components/settings/presence-status";
 import { SaveDiscoveryPanel } from "@/components/settings/save-discovery-panel";
@@ -291,6 +292,10 @@ export function IntegrationsBody({ desktop }: { desktop: DesktopSettingsControll
           </>
         )}
       </DesktopBody>
+
+      <div className="mt-10 border-t border-line pt-5">
+        <OwnedLibraryPanel />
+      </div>
 
       <div className="mt-10 border-t border-line pt-5">
         <ServersPanel />

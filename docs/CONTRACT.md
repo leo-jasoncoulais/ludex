@@ -1869,6 +1869,15 @@ See [`LIBRARY.md`](./LIBRARY.md) for scan ordering, mirror deduplication and
 watcher platform limits, and [`MOUNTS.md`](./MOUNTS.md) for removable/network
 roots.
 
+## Owned library (Steam and Epic)
+
+Session routes, scoped to the calling user.
+
+- `GET /api/owned-library` → `{ accounts, games, steamKeyConfigured }`
+- `POST /api/owned-library/steam/sync` `{ steamId, apiKey? }` → same shape
+- `POST /api/owned-library/epic/import` `{ library }` (32 MiB max) → same shape
+- `DELETE /api/owned-library/{source}` (`steam` or `epic`) → `204`
+
 ## Library Health Center (#165)
 
 One cached report tells an administrator whether the library is healthy and

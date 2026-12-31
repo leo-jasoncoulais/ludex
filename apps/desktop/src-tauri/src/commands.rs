@@ -5829,8 +5829,11 @@ pub fn oidc_login_cancel(state: State<'_, AppState>, session_id: String) -> Resu
 #[tauri::command]
 pub fn open_external_url(app: AppHandle, url: String) -> Result<(), String> {
     let url = url.trim();
-    if !(url.starts_with("http://") || url.starts_with("https://")) {
-        return Err("Only http:// and https:// addresses can be opened.".to_string());
+    // Store deep links are limited to launching a game by id.
+    let store_link = url.starts_with("steam://run/")
+        || url.starts_with("com.epicgames.launcher://apps/");
+    if !(url.starts_with("http://") || url.starts_with("https://") || store_link) {
+        return Err("Only web addresses and store game links can be opened.".to_string());
     }
     app.opener()
         .open_url(url.to_string(), None::<&str>)

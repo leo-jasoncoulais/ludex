@@ -148,6 +148,7 @@ pub static ROUTES: std::sync::LazyLock<Vec<RouteDoc>> = std::sync::LazyLock::new
     routes.extend_from_slice(crate::routes::invitations::DOCS);
     routes.extend_from_slice(crate::routes::oidc::DOCS);
     routes.extend_from_slice(crate::routes::users::DOCS);
+    routes.extend_from_slice(crate::routes::owned_library::DOCS);
     routes.extend_from_slice(crate::routes::games::DOCS);
     routes.extend_from_slice(crate::routes::search::DOCS);
     routes.extend_from_slice(crate::routes::library::DOCS);
@@ -419,6 +420,11 @@ pub fn document() -> OpenApi {
         .schema_from::<crate::models::User>()
         .schema_from::<crate::routes::account::AccountProfileRequest>()
         .schema_from::<crate::routes::preferences::PreferencesResponse>()
+        .schema_from::<crate::routes::owned_library::OwnedGame>()
+        .schema_from::<crate::routes::owned_library::OwnedAccount>()
+        .schema_from::<crate::routes::owned_library::OwnedLibrary>()
+        .schema_from::<crate::routes::owned_library::SteamSyncRequest>()
+        .schema_from::<crate::routes::owned_library::EpicImportRequest>()
         .schema_from::<crate::routes::preferences::ReplacePreferencesRequest>()
         .schema_from::<crate::routes::preferences::PatchPreferencesRequest>()
         .schema_from::<crate::routes::admin_server::ServerSettings>()

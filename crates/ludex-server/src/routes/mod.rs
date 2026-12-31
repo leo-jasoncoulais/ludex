@@ -30,6 +30,7 @@ pub mod news;
 pub mod observability;
 pub mod oidc;
 pub mod openapi;
+pub mod owned_library;
 pub mod preferences;
 pub mod remote_installs;
 pub mod saves;
@@ -92,6 +93,7 @@ pub fn api_router(saves_max_bytes: u64) -> Router<AppState> {
         .merge(devices::router())
         .merge(virustotal::router())
         .merge(versions::router())
+        .merge(owned_library::router())
         .fallback(api_not_found)
 }
 

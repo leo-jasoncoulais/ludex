@@ -4758,5 +4758,20 @@
   "Unlock with biometrics": "生体認証でロック解除",
   "Unlock with Touch ID": "Touch ID でロック解除",
   "Update PIN": "PINを更新",
-  "Use 4 to 8 digits.": "4〜8桁の数字を使用してください。"
+  "Use 4 to 8 digits.": "4〜8桁の数字を使用してください。",
+  "{source}: synced {when}": "{source}：{when}に同期",
+  "API key (optional)": "APIキー（任意）",
+  "Choose Heroic’s legendary_library.json, or the output of “legendary list --json”.": "Heroic の legendary_library.json、または「legendary list --json」の出力を選択してください。",
+  "Epic library file": "Epic ライブラリファイル",
+  "Epic library imported": "Epic ライブラリを読み込みました",
+  "Get a key at steamcommunity.com/dev/apikey. It is used once and not saved. “Game details” must be public.": "steamcommunity.com/dev/apikey でキーを取得します。一度だけ使用し、保存しません。「ゲームの詳細」は公開にする必要があります。",
+  "List every game you own on these stores, installed or not. Only your account sees this list.": "これらのストアで所有しているすべてのゲームを、インストールの有無を問わず一覧表示します。一覧はあなたのアカウントにのみ表示されます。",
+  "Open": "開く",
+  "Search owned games": "所有ゲームを検索",
+  "Steam and Epic libraries": "Steam と Epic のライブラリ",
+  "Steam library synced": "Steam ライブラリを同期しました",
+  "Steam Web API key": "Steam Web API キー",
+  "SteamID64 or profile URL": "SteamID64 またはプロフィール URL",
+  "Sync Steam": "Steam を同期",
+  "This file is not valid JSON.": "このファイルは有効な JSON ではありません。"
 }

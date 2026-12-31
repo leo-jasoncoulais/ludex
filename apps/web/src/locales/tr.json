@@ -4758,5 +4758,20 @@
   "Unlock with biometrics": "Biyometri ile kilidi aç",
   "Unlock with Touch ID": "Touch ID ile kilidi aç",
   "Update PIN": "PIN'i güncelle",
-  "Use 4 to 8 digits.": "4-8 hane kullanın."
+  "Use 4 to 8 digits.": "4-8 hane kullanın.",
+  "{source}: synced {when}": "{source}: {when} eşitlendi",
+  "API key (optional)": "API anahtarı (isteğe bağlı)",
+  "Choose Heroic’s legendary_library.json, or the output of “legendary list --json”.": "Heroic’in legendary_library.json dosyasını veya “legendary list --json” çıktısını seçin.",
+  "Epic library file": "Epic kütüphane dosyası",
+  "Epic library imported": "Epic kütüphanesi içe aktarıldı",
+  "Get a key at steamcommunity.com/dev/apikey. It is used once and not saved. “Game details” must be public.": "Anahtarı steamcommunity.com/dev/apikey adresinden alın. Bir kez kullanılır ve kaydedilmez. “Oyun ayrıntıları” herkese açık olmalıdır.",
+  "List every game you own on these stores, installed or not. Only your account sees this list.": "Bu mağazalarda sahip olduğunuz tüm oyunları, kurulu olsun olmasın listeler. Listeyi yalnızca sizin hesabınız görür.",
+  "Open": "Aç",
+  "Search owned games": "Sahip olunan oyunlarda ara",
+  "Steam and Epic libraries": "Steam ve Epic kütüphaneleri",
+  "Steam library synced": "Steam kütüphanesi eşitlendi",
+  "Steam Web API key": "Steam Web API anahtarı",
+  "SteamID64 or profile URL": "SteamID64 veya profil URL’si",
+  "Sync Steam": "Steam’i eşitle",
+  "This file is not valid JSON.": "Bu dosya geçerli bir JSON değil."
 }

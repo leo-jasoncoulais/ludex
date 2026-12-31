@@ -1,0 +1,238 @@
+
+> @ludex/desktop@0.6.3 tauri /home/tsushi/Téléchargements/ludex/apps/desktop
+> tauri "build" "--bundles" "appimage" "--config" "{\"bundle\":{\"createUpdaterArtifacts\":false}}"
+
+        Info Looking up installed tauri packages to check mismatched versions...
+     Running beforeBuildCommand `pnpm --dir ../web build`
+
+> @ludex/web@0.6.3 build /home/tsushi/Téléchargements/ludex/apps/web
+> node scripts/i18n.mjs && node scripts/theme.mjs && tsc --noEmit && vite build
+
+┌─────────┬─────────┬──────────────────────┬────────────┬────────────┬───────┬─────────┬────────────┬───────┬─────────┬────────────┐
+│ (index) │ code    │ native               │ status     │ tier       │ dir   │ shipped │ translated │ total │ percent │ selectable │
+├─────────┼─────────┼──────────────────────┼────────────┼────────────┼───────┼─────────┼────────────┼───────┼─────────┼────────────┤
+│ 0       │ 'en'    │ 'English'            │ 'official' │ 'source'   │ 'ltr' │ true    │ 5020       │ 5020  │ 100     │ true       │
+│ 1       │ 'fr'    │ 'Français'           │ 'official' │ 'top10'    │ 'ltr' │ true    │ 5020       │ 5020  │ 100     │ true       │
+│ 2       │ 'zh-CN' │ '中文（简体）'       │ 'preview'  │ 'top10'    │ 'ltr' │ true    │ 4775       │ 5020  │ 95.1    │ true       │
+│ 3       │ 'ru'    │ 'Русский'            │ 'preview'  │ 'top10'    │ 'ltr' │ true    │ 4775       │ 5020  │ 95.1    │ true       │
+│ 4       │ 'es'    │ 'Español'            │ 'preview'  │ 'top10'    │ 'ltr' │ true    │ 4775       │ 5020  │ 95.1    │ true       │
+│ 5       │ 'pt-BR' │ 'Português (Brasil)' │ 'preview'  │ 'top10'    │ 'ltr' │ true    │ 4775       │ 5020  │ 95.1    │ true       │
+│ 6       │ 'de'    │ 'Deutsch'            │ 'preview'  │ 'top10'    │ 'ltr' │ true    │ 4775       │ 5020  │ 95.1    │ true       │
+│ 7       │ 'ja'    │ '日本語'             │ 'preview'  │ 'top10'    │ 'ltr' │ true    │ 4775       │ 5020  │ 95.1    │ true       │
+│ 8       │ 'ko'    │ '한국어'             │ 'preview'  │ 'top10'    │ 'ltr' │ true    │ 4774       │ 5020  │ 95.1    │ true       │
+│ 9       │ 'pl'    │ 'Polski'             │ 'preview'  │ 'top10'    │ 'ltr' │ true    │ 4775       │ 5020  │ 95.1    │ true       │
+│ 10      │ 'tr'    │ 'Türkçe'             │ 'preview'  │ 'top10'    │ 'ltr' │ true    │ 4775       │ 5020  │ 95.1    │ true       │
+│ 11      │ 'it'    │ 'Italiano'           │ 'preview'  │ 'extended' │ 'ltr' │ true    │ 4125       │ 5020  │ 82.2    │ false      │
+│ 12      │ 'nl'    │ 'Nederlands'         │ 'preview'  │ 'extended' │ 'ltr' │ false   │ 0          │ 5020  │ 0       │ false      │
+│ 13      │ 'uk'    │ 'Українська'         │ 'preview'  │ 'extended' │ 'ltr' │ false   │ 0          │ 5020  │ 0       │ false      │
+│ 14      │ 'ar'    │ 'العربية'            │ 'preview'  │ 'extended' │ 'rtl' │ true    │ 264        │ 5020  │ 5.3     │ false      │
+└─────────┴─────────┴──────────────────────┴────────────┴────────────┴───────┴─────────┴────────────┴───────┴─────────┴────────────┘
+i18n: 5020 message ids · 13 shipped locale(s) · 2 not shipped yet (nl, uk)
+i18n: pseudo-locale checked (5020 ids) — open the app with ?lang=en-XA
+warning: zh-CN.json: 95.1% — a top-10 locale must reach 100% before it is promoted to official (4775/5020)
+warning: ru.json: 95.1% — a top-10 locale must reach 100% before it is promoted to official (4775/5020)
+warning: es.json: 95.1% — a top-10 locale must reach 100% before it is promoted to official (4775/5020)
+warning: pt-BR.json: 95.1% — a top-10 locale must reach 100% before it is promoted to official (4775/5020)
+warning: de.json: 95.1% — a top-10 locale must reach 100% before it is promoted to official (4775/5020)
+warning: ja.json: 95.1% — a top-10 locale must reach 100% before it is promoted to official (4775/5020)
+warning: ko.json: 95.1% — a top-10 locale must reach 100% before it is promoted to official (4774/5020)
+warning: pl.json: 95.1% — a top-10 locale must reach 100% before it is promoted to official (4775/5020)
+warning: tr.json: 95.1% — a top-10 locale must reach 100% before it is promoted to official (4775/5020)
+warning: it.json: 82.2% — below 95%, hidden from the picker until it catches up
+warning: ar.json: 5.3% — below 95%, hidden from the picker until it catches up
+warning: 19 hardcoded English string(s) — run `node scripts/i18n.mjs --hardcoded` for the list
+i18n: parity OK for en, fr, zh-CN, ru, es, pt-BR, de, ja, ko, pl, tr, it, ar — coverage gate 95%
+theme: 8 built-in themes, stylesheet current
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 3061 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                       6.46 kB │ gzip:   2.12 kB
+dist/assets/jetbrains-mono-vietnamese-wght-normal-Bt-aOZkq.woff2      7.50 kB
+dist/assets/jetbrains-mono-greek-wght-normal-Bw9x6K1M.woff2           9.00 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2              10.25 kB
+dist/assets/instrument-sans-latin-ext-wght-normal-B5bTHO_g.woff2     11.14 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2               11.23 kB
+dist/assets/jetbrains-mono-cyrillic-wght-normal-D73BlboJ.woff2       12.10 kB
+dist/assets/jetbrains-mono-latin-ext-wght-normal-DBQx-q_a.woff2      15.19 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2                18.74 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2                   18.99 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2            25.96 kB
+dist/assets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2         30.09 kB
+dist/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2          40.40 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2                   48.25 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2               85.06 kB
+dist/assets/vendor-YhADBx-X.css                                       7.10 kB │ gzip:   2.87 kB
+dist/assets/index-D15_lN-J.css                                      140.95 kB │ gzip:  25.04 kB
+dist/assets/rolldown-runtime-XKyaHtl9.js                              0.72 kB │ gzip:   0.42 kB
+dist/assets/news-6d2wwLHy.js                                          4.69 kB │ gzip:   2.01 kB
+dist/assets/scan-C3jDiixL.js                                          5.38 kB │ gzip:   1.79 kB
+dist/assets/server-B0MMNAA0.js                                        5.69 kB │ gzip:   2.15 kB
+dist/assets/invitations-C8TUTMGX.js                                   7.88 kB │ gzip:   2.70 kB
+dist/assets/cache-CGpgnIE2.js                                         8.94 kB │ gzip:   3.14 kB
+dist/assets/upload-BjQJVlkJ.js                                        9.73 kB │ gzip:   3.32 kB
+dist/assets/health-ZGEBriaT.js                                       12.90 kB │ gzip:   4.23 kB
+dist/assets/backups-C0ujGDMf.js                                      13.79 kB │ gzip:   4.15 kB
+dist/assets/users-hJw67EXg.js                                        14.68 kB │ gzip:   4.72 kB
+dist/assets/metadata-UnADtmAt.js                                     14.84 kB │ gzip:   4.87 kB
+dist/assets/vendor-tauri-DSkktfVl.js                                 15.52 kB │ gzip:   3.95 kB
+dist/assets/integrations-9wOV5LWR.js                                 16.19 kB │ gzip:   4.68 kB
+dist/assets/ar-CX2t8VQm.js                                           16.39 kB │ gzip:   6.59 kB
+dist/assets/ingest-CaVWgY6M.js                                       16.71 kB │ gzip:   4.84 kB
+dist/assets/authentication-BYUZlkbT.js                               17.63 kB │ gzip:   5.31 kB
+dist/assets/observability-BXHiPxGW.js                                18.28 kB │ gzip:   4.92 kB
+dist/assets/games-DaHgo5tt.js                                        29.56 kB │ gzip:   8.25 kB
+dist/assets/vendor-router-DzjL1JdE.js                                39.53 kB │ gzip:  14.17 kB
+dist/assets/vendor-query-kaY1O1Yp.js                                 39.97 kB │ gzip:  11.60 kB
+dist/assets/vendor-icons-yeDDUNnB.js                                 50.90 kB │ gzip:  16.89 kB
+dist/assets/vendor-motion-0Kqh3qZY.js                               143.10 kB │ gzip:  48.37 kB
+dist/assets/console-app-DEU0rDbb.js                                 181.26 kB │ gzip:  54.24 kB
+dist/assets/vendor-react-D1y-Sg0H.js                                210.54 kB │ gzip:  65.71 kB
+dist/assets/it-D4daAT-j.js                                          355.80 kB │ gzip: 118.81 kB
+dist/assets/zh-CN-QkOj1mtg.js                                       371.31 kB │ gzip: 140.84 kB
+dist/assets/pt-BR-B8_1tsH6.js                                       409.26 kB │ gzip: 137.04 kB
+dist/assets/tr-DJe3Qzht.js                                          409.69 kB │ gzip: 139.65 kB
+dist/assets/pl-Cs8qvgbk.js                                          411.20 kB │ gzip: 143.73 kB
+dist/assets/es-DW1agl3U.js                                          416.24 kB │ gzip: 139.37 kB
+dist/assets/de-Dk1FFc84.js                                          421.52 kB │ gzip: 142.76 kB
+dist/assets/ko-CNfZbkl7.js                                          434.08 kB │ gzip: 143.64 kB
+dist/assets/fr-gd713-zm.js                                          443.51 kB │ gzip: 145.86 kB
+dist/assets/controls-d8WeR3bp.js                                    477.58 kB │ gzip: 112.89 kB
+dist/assets/ja-BtP9VKyV.js                                          486.06 kB │ gzip: 150.57 kB
+dist/assets/ru-cZpetDIQ.js                                          556.35 kB │ gzip: 161.74 kB
+dist/assets/index-B0siwrNK.js                                     1,302.70 kB │ gzip: 324.36 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 813ms
+[plugin ludex-service-worker] service worker: 62 precache entries, version 8ed4fd923e92
+   Compiling ludex-desktop v0.6.3 (/home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri)
+error: linking with `x86_64-linux-gnu-gcc` failed: exit status: 1
+  |
+  = note:  "x86_64-linux-gnu-gcc" "-m64" "<1 object files omitted>" "-Wl,--as-needed" "-Wl,-Bstatic" "/home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/rustcqPYR7B/{libring-378bacb5652ba506,liblibsqlite3_sys-e3467bea34cca214,libunrar_sys-11a590084017ef6e,libzstd_sys-60143880989cdf9f}.rlib" "<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcompiler_builtins-*.rlib" "-Wl,-Bdynamic" "-lcrypto" "-ludev" "-lstdc++" "-lpthread" "-lgdk-3" "-lpangocairo-1.0" "-lpango-1.0" "-lharfbuzz" "-lgdk_pixbuf-2.0" "-lcairo-gobject" "-lcairo" "-lgobject-2.0" "-lglib-2.0" "-lz" "-ldbus-1" "-ldl" "-ldl" "-lgobject-2.0" "-lwebkit2gtk-4.1" "-lgtk-3" "-lgdk-3" "-lpangocairo-1.0" "-lcairo-gobject" "-lgdk_pixbuf-2.0" "-latk-1.0" "-lpango-1.0" "-lcairo" "-lharfbuzz" "-lsoup-3.0" "-lgio-2.0" "-lgmodule-2.0" "-lz" "-ljavascriptcoregtk-4.1" "-lgobject-2.0" "-lglib-2.0" "-lsoup-3.0" "-lgio-2.0" "-lgobject-2.0" "-lgmodule-2.0" "-lglib-2.0" "-ljavascriptcoregtk-4.1" "-lgobject-2.0" "-lglib-2.0" "-lgtk-3" "-lgdk-3" "-lpangocairo-1.0" "-lcairo-gobject" "-lgdk_pixbuf-2.0" "-latk-1.0" "-lpango-1.0" "-lcairo" "-lharfbuzz" "-lgio-2.0" "-lgobject-2.0" "-lglib-2.0" "-lz" "-latk-1.0" "-lgobject-2.0" "-lglib-2.0" "-lgdk-3" "-lpangocairo-1.0" "-lpango-1.0" "-lharfbuzz" "-lgdk_pixbuf-2.0" "-lcairo-gobject" "-lcairo" "-lgobject-2.0" "-lglib-2.0" "-lz" "-lpango-1.0" "-lharfbuzz" "-lgobject-2.0" "-lglib-2.0" "-lgdk_pixbuf-2.0" "-lgobject-2.0" "-lglib-2.0" "-lgio-2.0" "-lgobject-2.0" "-lglib-2.0" "-lcairo-gobject" "-lcairo" "-lgobject-2.0" "-lglib-2.0" "-lgobject-2.0" "-lglib-2.0" "-lgobject-2.0" "-lglib-2.0" "-lgcc_s" "-lutil" "-lrt" "-lpthread" "-lm" "-ldl" "-lc" "-L" "/home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/rustcqPYR7B/raw-dylibs" "-fuse-ld=lld" "-Wl,--eh-frame-hdr" "-Wl,-z,noexecstack" "-L" "/home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/unrar_sys/71239e881c05d48c/out" "-L" "/home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/zstd-sys/78e91a0fb683fdd1/out" "-L" "/home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ring/57006df159613600/out" "-L" "/home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/libsqlite3-sys/b9cd45992aa9c52e/out" "-L" "<sysroot>/lib" "-L" "<sysroot>/lib/aws-lc" "-L" "<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/lib" "-o" "/home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex" "-Wl,--gc-sections" "-pie" "-Wl,-z,relro,-z,now" "-Wl,--strip-all" "-nodefaultlibs"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: ld.lld: error: undefined symbol: aws_lc_EVP_sha1
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(aws_lc_rs::digest::match_digest_type)
+          
+          ld.lld: error: undefined symbol: aws_lc_EVP_sha512
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(aws_lc_rs::digest::match_digest_type)
+          
+          ld.lld: error: undefined symbol: aws_lc_EVP_sha256
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(aws_lc_rs::digest::match_digest_type)
+          
+          ld.lld: error: undefined symbol: aws_lc_EVP_sha384
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(aws_lc_rs::digest::match_digest_type)
+          
+          ld.lld: error: undefined symbol: aws_lc_EVP_sha3_384
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(aws_lc_rs::digest::match_digest_type)
+          
+          ld.lld: error: undefined symbol: aws_lc_EVP_sha224
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(aws_lc_rs::digest::match_digest_type)
+          
+          ld.lld: error: undefined symbol: aws_lc_EVP_sha512_256
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(aws_lc_rs::digest::match_digest_type)
+          
+          ld.lld: error: undefined symbol: aws_lc_EVP_sha3_256
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(aws_lc_rs::digest::match_digest_type)
+          
+          ld.lld: error: undefined symbol: aws_lc_EVP_sha3_512
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(aws_lc_rs::digest::match_digest_type)
+          
+          ld.lld: error: undefined symbol: aws_lc_EVP_PKEY_bits
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::ptr::ConstPointer<aws_lc_sys::generated::evp_pkey_st>>::key_size_bits)
+          
+          ld.lld: error: undefined symbol: aws_lc_EVP_MD_CTX_init
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::ptr::ManagedPointer<*mut aws_lc_sys::generated::evp_pkey_st>>::sign::<fn(*mut aws_lc_sys::generated::evp_pkey_ctx_st) -> core::result::Result<(), ()>>)
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::ptr::ManagedPointer<*mut aws_lc_sys::generated::evp_pkey_st>>::verify::<fn(*mut aws_lc_sys::generated::evp_pkey_ctx_st) -> core::result::Result<(), ()>>)
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::ptr::ManagedPointer<*mut aws_lc_sys::generated::evp_pkey_st>>::verify::<aws_lc_rs::rsa::signature::verify_rsa_signature::{closure#0}>)
+          >>> referenced 2 more times
+          
+          ld.lld: error: undefined symbol: aws_lc_EVP_DigestSignInit
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::ptr::ManagedPointer<*mut aws_lc_sys::generated::evp_pkey_st>>::sign::<fn(*mut aws_lc_sys::generated::evp_pkey_ctx_st) -> core::result::Result<(), ()>>)
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::rsa::key::KeyPair>::sign)
+          
+          ld.lld: error: undefined symbol: aws_lc_EVP_DigestSign
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::ptr::ManagedPointer<*mut aws_lc_sys::generated::evp_pkey_st>>::sign::<fn(*mut aws_lc_sys::generated::evp_pkey_ctx_st) -> core::result::Result<(), ()>>)
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::ptr::ManagedPointer<*mut aws_lc_sys::generated::evp_pkey_st>>::sign::<fn(*mut aws_lc_sys::generated::evp_pkey_ctx_st) -> core::result::Result<(), ()>>)
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::rsa::key::KeyPair>::sign)
+          >>> referenced 1 more times
+          
+          ld.lld: error: undefined symbol: aws_lc_EVP_MD_CTX_cleanup
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::ptr::ManagedPointer<*mut aws_lc_sys::generated::evp_pkey_st>>::sign::<fn(*mut aws_lc_sys::generated::evp_pkey_ctx_st) -> core::result::Result<(), ()>>)
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::ptr::ManagedPointer<*mut aws_lc_sys::generated::evp_pkey_st>>::sign::<fn(*mut aws_lc_sys::generated::evp_pkey_ctx_st) -> core::result::Result<(), ()>>)
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::ptr::ManagedPointer<*mut aws_lc_sys::generated::evp_pkey_st>>::verify::<fn(*mut aws_lc_sys::generated::evp_pkey_ctx_st) -> core::result::Result<(), ()>>)
+          >>> referenced 19 more times
+          
+          ld.lld: error: undefined symbol: aws_lc_EVP_DigestVerifyInit
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::ptr::ManagedPointer<*mut aws_lc_sys::generated::evp_pkey_st>>::verify::<fn(*mut aws_lc_sys::generated::evp_pkey_ctx_st) -> core::result::Result<(), ()>>)
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::ptr::ManagedPointer<*mut aws_lc_sys::generated::evp_pkey_st>>::verify::<aws_lc_rs::rsa::signature::verify_rsa_signature::{closure#0}>)
+          
+          ld.lld: error: undefined symbol: aws_lc_EVP_DigestVerify
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::ptr::ManagedPointer<*mut aws_lc_sys::generated::evp_pkey_st>>::verify::<fn(*mut aws_lc_sys::generated::evp_pkey_ctx_st) -> core::result::Result<(), ()>>)
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::ptr::ManagedPointer<*mut aws_lc_sys::generated::evp_pkey_st>>::verify::<aws_lc_rs::rsa::signature::verify_rsa_signature::{closure#0}>)
+          
+          ld.lld: error: undefined symbol: aws_lc_EVP_PKEY_CTX_set_rsa_padding
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::ptr::ManagedPointer<*mut aws_lc_sys::generated::evp_pkey_st>>::verify::<aws_lc_rs::rsa::signature::verify_rsa_signature::{closure#0}>)
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::rsa::signature::RsaParameters as aws_lc_rs::signature::VerificationAlgorithm>::verify_digest_sig)
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::rsa::key::KeyPair>::sign)
+          
+          ld.lld: error: undefined symbol: aws_lc_EVP_PKEY_CTX_set_rsa_pss_saltlen
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::ptr::ManagedPointer<*mut aws_lc_sys::generated::evp_pkey_st>>::verify::<aws_lc_rs::rsa::signature::verify_rsa_signature::{closure#0}>)
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::rsa::signature::RsaParameters as aws_lc_rs::signature::VerificationAlgorithm>::verify_digest_sig)
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<aws_lc_rs::rsa::key::KeyPair>::sign)
+          
+          ld.lld: error: undefined symbol: aws_lc_CRYPTO_library_init
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<<std::sync::once::Once>::call_once<aws_lc_rs::init::{closure#0}>::{closure#0} as core::ops::function::FnOnce<(&std::sync::once::OnceState,)>>::call_once::{shim:vtable#0})
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(<std::sync::once::Once>::call_once::<aws_lc_rs::init::{closure#0}>::{closure#0})
+          
+          ld.lld: error: undefined symbol: aws_lc_FIPS_mode
+          >>> referenced by ludex.82791997eb7f34bc-cgu.0
+          >>>               /home/tsushi/Téléchargements/ludex/apps/desktop/src-tauri/target/release/build/ludex-desktop/9643fec1eace650f/out/ludex.ludex.82791997eb7f34bc-cgu.0.rcgu.o:(aws_lc_rs::try_fips_mode)
+          
+          ld.lld: error: too many errors emitted, stopping now (use --error-limit=0 to see all errors)
+          collect2: error: ld returned 1 exit status
+          
+
+error: could not compile `ludex-desktop` (bin "ludex") due to 1 previous error
+failed to build app: failed to build app
+       Error failed to build app: failed to build app
+/home/tsushi/Téléchargements/ludex/apps/desktop:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @ludex/desktop@0.6.3 tauri: `tauri "build" "--bundles" "appimage" "--config" "{\"bundle\":{\"createUpdaterArtifacts\":false}}"`
+Exit status 1

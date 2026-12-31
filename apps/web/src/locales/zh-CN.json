@@ -4758,5 +4758,20 @@
   "Unlock with biometrics": "使用生物识别解锁",
   "Unlock with Touch ID": "使用 Touch ID 解锁",
   "Update PIN": "更新 PIN",
-  "Use 4 to 8 digits.": "请使用 4 到 8 位数字。"
+  "Use 4 to 8 digits.": "请使用 4 到 8 位数字。",
+  "{source}: synced {when}": "{source}：{when}已同步",
+  "API key (optional)": "API 密钥（可选）",
+  "Choose Heroic’s legendary_library.json, or the output of “legendary list --json”.": "选择 Heroic 的 legendary_library.json，或“legendary list --json”的输出文件。",
+  "Epic library file": "Epic 游戏库文件",
+  "Epic library imported": "Epic 游戏库已导入",
+  "Get a key at steamcommunity.com/dev/apikey. It is used once and not saved. “Game details” must be public.": "在 steamcommunity.com/dev/apikey 获取密钥。仅使用一次，不会保存。“游戏详情”必须设为公开。",
+  "List every game you own on these stores, installed or not. Only your account sees this list.": "列出你在这些商店拥有的所有游戏，无论是否已安装。仅你的账户可见。",
+  "Open": "打开",
+  "Search owned games": "搜索拥有的游戏",
+  "Steam and Epic libraries": "Steam 和 Epic 游戏库",
+  "Steam library synced": "Steam 游戏库已同步",
+  "Steam Web API key": "Steam Web API 密钥",
+  "SteamID64 or profile URL": "SteamID64 或个人资料链接",
+  "Sync Steam": "同步 Steam",
+  "This file is not valid JSON.": "此文件不是有效的 JSON。"
 }
